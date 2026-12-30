@@ -229,7 +229,15 @@ async fn call_vision(st: &AppState, url: &str, context: &str) -> Result<(String,
     ordered.extend(open);
     let prompt = build_prompt(context);
     let mut last_err = String::from("vision call failed");
-    for target in ordered {
+    let mut attempts: Vec<Target> = Vec::with_capacity(ordered.len() * 2);
+    attempts.extend(ordered.iter().cloned());
+    if ordered.len() > 1 {
+        attempts.extend(ordered.iter().cloned());
+    }
+    for (attempt_idx, target) in attempts.into_iter().enumerate() {
+        if attempt_idx == ordered.len() {
+            tokio::time::sleep(Duration::from_millis(350)).await;
+        }
         let vbody = json!({
             "model": target.model,
             "messages": [{
