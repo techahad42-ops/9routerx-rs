@@ -1,0 +1,152 @@
+use crate::breaker::Breaker;
+use crate::catalog::Catalog;
+use crate::config::Config;
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+#[derive(Clone)]
+pub struct AppState {
+    pub config: Arc<Config>,
+    pub catalog: Arc<Catalog>,
+    pub client: reqwest::Client,
+    pub breaker: Breaker,
+    pub stats: Arc<Stats>,
+    pub combo_rr: Arc<Mutex<HashMap<String, usize>>>,
+    pub rate: Arc<Mutex<HashMap<String, RateWindow>>>,
+    pub started: Instant,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct RateWindow {
+    pub start: Instant,
+    pub count: u32,
+}
+
+#[derive(Default)]
+pub struct ProviderStats {
+    pub requests: u64,
+    pub successes: u64,
+    pub failures: u64,
+    pub prompt_tokens: u64,
+    pub completion_tokens: u64,
+}
+
+#[derive(Default)]
+pub struct Stats {
+    pub requests: AtomicU64,
+    pub errors: AtomicU64,
+    pub upstream_calls: AtomicU64,
+    pub failovers: AtomicU64,
+    pub prompt_tokens: AtomicU64,
+    pub completion_tokens: AtomicU64,
+    pub providers: Mutex<HashMap<String, ProviderStats>>,
+}
+
+impl Stats {
+    pub fn record_request(&self) {
+        self.requests.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn record_error(&self) {
+        self.errors.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn record_upstream_call(&self) {
+        self.upstream_calls.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn record_failover(&self) {
+        self.failovers.fetch_add(1, Ordering::Relaxed);
+    }
+    pub fn record_success(&self, provider: &str, prompt: u64, completion: u64) {
+        self.prompt_tokens.fetch_add(prompt, Ordering::Relaxed);
+        self.completion_tokens.fetch_add(completion, Ordering::Relaxed);
+        let mut map = self.providers.lock().unwrap();
+        let e = map.entry(provider.to_string()).or_default();
+        e.requests += 1;
+        e.successes += 1;
+        e.prompt_tokens += prompt;
+        e.completion_tokens += completion;
+    }
+    pub fn record_failure(&self, provider: &str) {
+        let mut map = self.providers.lock().unwrap();
+        let e = map.entry(provider.to_string()).or_default();
+        e.requests += 1;
+        e.failures += 1;
+    }
+    pub fn snapshot(&self) -> Value {
+        let providers = self.providers.lock().unwrap();
+        let mut p = serde_json::Map::new();
+        for (k, v) in providers.iter() {
+            p.insert(
+                k.clone(),
+                json!({
+                    "requests": v.requests,
+                    "successes": v.successes,
+                    "failures": v.failures,
+                    "promptTokens": v.prompt_tokens,
+                    "completionTokens": v.completion_tokens,
+                }),
+            );
+        }
+        json!({
+            "requests": self.requests.load(Ordering::Relaxed),
+            "errors": self.errors.load(Ordering::Relaxed),
+            "upstreamCalls": self.upstream_calls.load(Ordering::Relaxed),
+            "failovers": self.failovers.load(Ordering::Relaxed),
+            "promptTokens": self.prompt_tokens.load(Ordering::Relaxed),
+            "completionTokens": self.completion_tokens.load(Ordering::Relaxed),
+            "providers": Value::Object(p),
+        })
+    }
+}
+
+impl AppState {
+    pub fn new(config: Config, catalog: Catalog) -> Self {
+        let client = reqwest::Client::builder()
+            .connect_timeout(Duration::from_secs(config.connect_timeout_secs))
+            .pool_max_idle_per_host(64)
+            .pool_idle_timeout(Duration::from_secs(90))
+            .tcp_keepalive(Duration::from_secs(60))
+            .tcp_nodelay(true)
+            .http2_adaptive_window(true)
+            .http2_keep_alive_interval(Duration::from_secs(30))
+            .http2_keep_alive_while_idle(true)
+            .user_agent(concat!("9routerx-rs/", env!("CARGO_PKG_VERSION")))
+            .build()
+            .expect("building HTTP client");
+        let breaker = Breaker::new(config.breaker_threshold, config.breaker_cooldown_secs);
+        AppState {
+            config: Arc::new(config),
+            catalog: Arc::new(catalog),
+            client,
+            breaker,
+            stats: Arc::new(Stats::default()),
+            combo_rr: Arc::new(Mutex::new(HashMap::new())),
+            rate: Arc::new(Mutex::new(HashMap::new())),
+            started: Instant::now(),
+        }
+    }
+
+    pub fn allow_rate(&self, key: &str) -> bool {
+        let rpm = self.config.rate_limit_rpm;
+        if rpm == 0 {
+            return true;
+        }
+        let mut map = self.rate.lock().unwrap();
+        let now = Instant::now();
+        let e = map.entry(key.to_string()).or_insert(RateWindow {
+            start: now,
+            count: 0,
+        });
+        if now.duration_since(e.start) >= Duration::from_secs(60) {
+            e.start = now;
+            e.count = 0;
+        }
+        if e.count >= rpm {
+            return false;
+        }
+        e.count += 1;
+        true
+    }
+}

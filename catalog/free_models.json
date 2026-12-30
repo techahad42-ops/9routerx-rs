@@ -1,0 +1,1243 @@
+[
+ {
+  "provider": "antigravity",
+  "model": "gemini-3.7-flash-high",
+  "regime": "keyless"
+ },
+ {
+  "provider": "antigravity",
+  "model": "gemini-3.7-flash-medium",
+  "regime": "keyless"
+ },
+ {
+  "provider": "antigravity",
+  "model": "gemini-3.7-flash-low",
+  "regime": "keyless"
+ },
+ {
+  "provider": "antigravity",
+  "model": "gemini-pro-agent",
+  "regime": "keyless"
+ },
+ {
+  "provider": "antigravity",
+  "model": "gemini-3.1-pro-low",
+  "regime": "keyless"
+ },
+ {
+  "provider": "antigravity",
+  "model": "gemini-3.1-flash-lite",
+  "regime": "keyless"
+ },
+ {
+  "provider": "antigravity",
+  "model": "claude-opus-4-6-thinking",
+  "regime": "keyless"
+ },
+ {
+  "provider": "antigravity",
+  "model": "claude-sonnet-4-6",
+  "regime": "keyless"
+ },
+ {
+  "provider": "antigravity",
+  "model": "gpt-oss-120b-medium",
+  "regime": "keyless"
+ },
+ {
+  "provider": "glm",
+  "model": "glm-4.7-flash",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "glm",
+  "model": "glm-4.5-flash",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "glm-cn",
+  "model": "glm-4-flash",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "glm-cn",
+  "model": "glm-4.5-flash",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "glm-cn",
+  "model": "glm-4.7-flash",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "glm-cn",
+  "model": "glm-signup-bonus",
+  "regime": "one-time-initial",
+  "display": "Z.AI — 20M signup bonus"
+ },
+ {
+  "provider": "opencode",
+  "model": "big-pickle",
+  "regime": "keyless"
+ },
+ {
+  "provider": "opencode",
+  "model": "mimo-v2.5-free",
+  "regime": "keyless"
+ },
+ {
+  "provider": "opencode",
+  "model": "mimo-v2.6-flash-free",
+  "regime": "keyless"
+ },
+ {
+  "provider": "opencode",
+  "model": "ling-3.0-flash-fin-free",
+  "regime": "keyless"
+ },
+ {
+  "provider": "opencode",
+  "model": "nemotron-3-ultra-free",
+  "regime": "keyless"
+ },
+ {
+  "provider": "opencode",
+  "model": "nemotron-3.5-lightning-free",
+  "regime": "keyless"
+ },
+ {
+  "provider": "opencode",
+  "model": "space-bunny-free",
+  "regime": "keyless"
+ },
+ {
+  "provider": "opencode",
+  "model": "muse-spark-1.3-contributor-free",
+  "regime": "keyless"
+ },
+ {
+  "provider": "opencode",
+  "model": "muse-spark-1.2-contributor-free",
+  "regime": "keyless"
+ },
+ {
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "gemini",
+  "model": "gemini-2.5-flash-lite",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "gemini",
+  "model": "gemini-3-flash-preview",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "cloudflare-ai",
+  "model": "@cf/mistral/mistral-7b-instruct-v0.2-lora",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "cloudflare-ai",
+  "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "cloudflare-ai",
+  "model": "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "cloudflare-ai",
+  "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "cloudflare-ai",
+  "model": "@cf/meta/llama-3.2-3b-instruct",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "cloudflare-ai",
+  "model": "@cf/qwen/qwq-32b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "cloudflare-ai",
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "cloudflare-ai",
+  "model": "@cf/moonshotai/kimi-k2.6",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "cloudflare-ai",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "nvidia",
+  "model": "google/gemma-4-31b-it",
+  "regime": "recurring-credit"
+ },
+ {
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "regime": "recurring-credit"
+ },
+ {
+  "provider": "nvidia",
+  "model": "openai/gpt-oss-120b",
+  "regime": "recurring-credit"
+ },
+ {
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "ollama",
+  "model": "deepseek-v4-pro",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "ollama",
+  "model": "deepseek-v4-flash",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "ollama",
+  "model": "kimi-k2.6",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "ollama",
+  "model": "glm-5.1",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "ollama",
+  "model": "minimax-m2.7",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "ollama",
+  "model": "gemma4:31b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "ollama",
+  "model": "nemotron-3-super",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "ollama",
+  "model": "qwen3.5:397b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "openrouter",
+  "model": "liquid/lfm-2.5-2.6b:free",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "openrouter",
+  "model": "auto",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "openrouter",
+  "model": "stealth/ox-alpha",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "nous",
+  "model": "meituan/longcat-2.5-preview:free",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "nous",
+  "model": "meituan/longcat-2.0:free",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "nous",
+  "model": "stepfun/step-5-preview:free",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "nous",
+  "model": "stepfun/step-3.7-flash:free",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "nous",
+  "model": "upstage/solar-mini4:free",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "nous",
+  "model": "poolside/laguna-s-2.1:free",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "nous",
+  "model": "poolside/laguna-xs-2.1:free",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "qoder",
+  "model": "qwen3.8-max-preview",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "qoder",
+  "model": "qwen3.7-max",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "qoder",
+  "model": "qwen3.7-plus",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "qoder",
+  "model": "kimi-k3",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "qoder",
+  "model": "kimi-k2.7-code",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "qoder",
+  "model": "glm-5.2",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "qoder",
+  "model": "deepseek-v4-pro",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "qoder",
+  "model": "deepseek-v4-flash",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "qoder",
+  "model": "minimax-m3",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "agnes",
+  "model": "agnes-2.0-flash",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "agnes",
+  "model": "agnes-2.5-flash",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "agnes",
+  "model": "agnes-3.0-flash",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "api-airforce",
+  "model": "x-ai/grok-3",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "api-airforce",
+  "model": "x-ai/grok-2-1212",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "api-airforce",
+  "model": "anthropic/claude-3.7-sonnet",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "api-airforce",
+  "model": "qwen/qwen3-32b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "api-airforce",
+  "model": "moonshot/kimi-k2.6",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "api-airforce",
+  "model": "google/gemini-2.5-flash",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "api-airforce",
+  "model": "deepseek/deepseek-v3",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "baidu",
+  "model": "ernie-4.0-8k",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "auto:free",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "claude-opus-4.7",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "claude-sonnet-4.6",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "claude-haiku-4.5",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "gpt-5.5",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "gpt-5.4",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "gpt-5.4-mini",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "gpt-5.4-nano",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "grok-4.3",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "grok-4.20",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "gemini-3.1-pro-preview",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "gemini-3-flash-preview",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "gemini-3.1-flash-lite-preview",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "gemma-4-31b-it",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "gemma-4-26b-a4b-it",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "deepseek-v3.2",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "kimi-k2.6",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "kimi-k2.5",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "glm-5.1",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "glm-5",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "mimo-v2.5-pro",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "mimo-v2.5",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "minimax-m2.7",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "minimax-m2.5",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "llama-4-maverick",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "llama-4-scout",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "llama-3.3-70b-instruct",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "qwen3.6-plus",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "mistral-large-2512",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "mistral-medium-3.1",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "mistral-small-2603",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bazaarlink",
+  "model": "nemotron-3-super-120b-a12b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "blackbox",
+  "model": "gpt-4o",
+  "regime": "keyless"
+ },
+ {
+  "provider": "blackbox",
+  "model": "gemini-2.5-flash",
+  "regime": "keyless"
+ },
+ {
+  "provider": "blackbox",
+  "model": "claude-sonnet-4",
+  "regime": "keyless"
+ },
+ {
+  "provider": "blackbox",
+  "model": "deepseek-v3",
+  "regime": "keyless"
+ },
+ {
+  "provider": "blackbox",
+  "model": "blackboxai",
+  "regime": "keyless"
+ },
+ {
+  "provider": "blackbox",
+  "model": "blackboxai-pro",
+  "regime": "keyless"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "gpt-4o",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "gpt-4o-mini",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "gpt-4.1",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "gpt-4.1-mini",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "gpt-4.1-nano",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "claude-sonnet-4-5",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "claude-haiku-4-5",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "gemini-2.0-flash",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "gemini-2.0-flash-exp",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "deepseek-reasoner",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "deepseek-chat",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "qwen-plus",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "qwen-turbo",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "kimi-k2",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "kimi-k2-thinking",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "glm-4.7",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "glm-4-flash",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "minimax-m2.5",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "claude-opus-4-5",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "gemini-2.5-pro",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "grok-3",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "bluesminds",
+  "model": "qwen-max",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "cerebras",
+  "model": "zai-glm-4.7",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "cerebras",
+  "model": "gpt-oss-120b",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "cohere",
+  "model": "command-a-reasoning-08-2025",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "cohere",
+  "model": "command-a-vision-07-2025",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "cohere",
+  "model": "command-a-03-2025",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "cohere",
+  "model": "command-r7b-12-2024",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "cohere",
+  "model": "command-r-plus-08-2024",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "cohere",
+  "model": "command-r-08-2024",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "deepseek",
+  "model": "deepseek-v4-pro",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "deepseek",
+  "model": "deepseek-v4-flash",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "fireworks",
+  "model": "deepseek-v4-flash",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "fireworks",
+  "model": "deepseek-v4-pro",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "fireworks",
+  "model": "glm-5p1",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "fireworks",
+  "model": "gpt-oss-120b",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "fireworks",
+  "model": "gpt-oss-20b",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "fireworks",
+  "model": "kimi-k2p5",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "fireworks",
+  "model": "kimi-k2p6",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "fireworks",
+  "model": "minimax-m2p5",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "fireworks",
+  "model": "minimax-m2p7",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "fireworks",
+  "model": "qwen3p6-plus",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "groq",
+  "model": "openai/gpt-oss-safeguard-20b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "groq",
+  "model": "qwen/qwen3.6-27b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "groq",
+  "model": "qwen/qwen3.8-27b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "huggingface",
+  "model": "meta-llama/llama-3.1-8b-instruct",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "huggingface",
+  "model": "meta-llama/llama-3.2-11b-instruct",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "huggingface",
+  "model": "mistralai/mistral-7b-instruct",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "huggingface",
+  "model": "google/gemma-2-9b-it",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "huggingface",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "huggingface",
+  "model": "deepseek-ai/DeepSeek-V3",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "hyperbolic",
+  "model": "Qwen/QwQ-32B",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "hyperbolic",
+  "model": "deepseek-ai/DeepSeek-R1",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "hyperbolic",
+  "model": "deepseek-ai/DeepSeek-V3",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "hyperbolic",
+  "model": "meta-llama/Llama-3.3-70B-Instruct",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "hyperbolic",
+  "model": "meta-llama/Llama-3.2-3B-Instruct",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "hyperbolic",
+  "model": "Qwen/Qwen2.5-72B-Instruct",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "hyperbolic",
+  "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "hyperbolic",
+  "model": "NousResearch/Hermes-3-Llama-3.1-70B",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "kilo-auto/free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "upstage/solar-mini-4-5-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "prime-intellect/intellect-4:free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "scaledown/toolcall-fast:free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "~recursive/flint-latest:free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "recursive/flint-v1.1:free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "scaledown/toolcall:free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "liquid/lfm-3-1.7b:free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "openrouter/free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "reflection/beam-contributor",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kilo-gateway",
+  "model": "stealth/glyph-cluster",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "kiro",
+  "model": "claude-sonnet-4.5",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "kiro",
+  "model": "claude-haiku-4.5",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "kiro",
+  "model": "deepseek-3.2",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "kiro",
+  "model": "minimax-m2.5",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "kiro",
+  "model": "minimax-m2.1",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "kiro",
+  "model": "glm-5",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "kiro",
+  "model": "qwen3-coder-next",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "llm7",
+  "model": "gpt-4o-mini-2024-07-18",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "llm7",
+  "model": "gpt-4.1-nano-2025-04-14",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "llm7",
+  "model": "deepseek-r1-0528",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "llm7",
+  "model": "qwen2.5-coder-32b-instruct",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "mistral",
+  "model": "mistral-large-latest",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "mistral",
+  "model": "mistral-medium-3-5",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "mistral",
+  "model": "mistral-small-latest",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "mistral",
+  "model": "devstral-latest",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "mistral",
+  "model": "codestral-latest",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "morph",
+  "model": "morph-v3-large",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "morph",
+  "model": "morph-v3-fast",
+  "regime": "recurring-monthly"
+ },
+ {
+  "provider": "nebius",
+  "model": "meta-llama/Llama-3.3-70B-Instruct",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "big-pickle",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "deepseek-v4-flash-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "beam-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "mimo-v2.5-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "mimo-v2.6-flash-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "ling-3.0-flash-fin-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "nemotron-3-ultra-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "muse-spark-1.2-contributor-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "muse-spark-1.3-contributor-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "jev-1.13-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "nemotron-3.5-super-vl-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "nemotron-3.5-lightning-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "longcat-2.5-preview-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "deepseek-v4.1-flash-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "glm-5.3-flash-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode-zen",
+  "model": "minimax-m3.1-flash-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode",
+  "model": "exo-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode",
+  "model": "fledge-alpha-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode",
+  "model": "flint-40b-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode",
+  "model": "hy4-flash-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode",
+  "model": "iceman-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode",
+  "model": "inkling-2-small-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode",
+  "model": "longcat-2.5-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "opencode",
+  "model": "tidepool-alpha-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "sambanova",
+  "model": "DeepSeek-V3.2",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "sambanova",
+  "model": "Meta-Llama-3.3-70B-Instruct",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "sambanova",
+  "model": "gpt-oss-120b",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "sambanova",
+  "model": "DeepSeek-V3.1",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "sambanova",
+  "model": "gemma-4-31B-it",
+  "regime": "recurring-daily"
+ },
+ {
+  "provider": "sensenova",
+  "model": "sensechat",
+  "regime": "one-time-initial"
+ },
+ {
+  "provider": "tencent",
+  "model": "hunyuan-pro",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "tokenrouter",
+  "model": "moonshotai/kimi-k3-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "tokenrouter",
+  "model": "z-ai/glm-5.3-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "fish-audio",
+  "model": "s2.1-pro-free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "tokenharbor",
+  "model": "deepseek-v4.1-flash:free",
+  "regime": "recurring-uncapped"
+ },
+ {
+  "provider": "tokenharbor",
+  "model": "mimo-v2.6-flash:free",
+  "regime": "recurring-uncapped"
+ }
+]

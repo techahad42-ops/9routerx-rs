@@ -1,0 +1,10 @@
+/target/
+/dist/
+/.env
+/.env.*
+*.exe
+*.log
+*backup*.json
+9routerx-backup*.json
+node_modules/
+.DS_Store

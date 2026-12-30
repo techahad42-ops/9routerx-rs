@@ -1,0 +1,24 @@
+{
+  "default": {
+    "strategy": "fallback",
+    "targets": [
+      "oc/big-pickle",
+      "pollinations/openai-fast"
+    ]
+  },
+  "fast-free": {
+    "strategy": "round-robin",
+    "targets": [
+      "oc/big-pickle",
+      "oc/mimo-v2.5-free",
+      "pollinations/openai-fast"
+    ]
+  },
+  "vision": {
+    "strategy": "fallback",
+    "targets": [
+      "openrouter/anthropic/claude-sonnet-4.6",
+      "openai/gpt-4o"
+    ]
+  }
+}

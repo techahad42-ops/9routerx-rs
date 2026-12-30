@@ -1,0 +1,4534 @@
+{
+ "ghe-copilot": {
+  "baseUrl": "https://api.githubcopilot.com/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "preserveCacheControl": true,
+  "name": "GHE Copilot",
+  "alias": "ghe-copilot",
+  "category": "oauth",
+  "authType": "oauth",
+  "website": "https://github.com/features/copilot",
+  "authHint": "Enter your GitHub Enterprise HTTPS instance URL, then sign in with a device code. The instance issues a separate short-lived Copilot token for inference."
+ },
+ "devin-desktop": {
+  "baseUrl": "https://server.codeium.com",
+  "name": "Devin Desktop",
+  "alias": "devin-desktop",
+  "category": "oauth",
+  "authType": "oauth",
+  "website": "https://devin.ai",
+  "authHint": "Import a Devin Desktop credential, or sign in with Devin using the browser. Browser sign-in uses a fixed callback on port 59653; remote browsers can paste the full callback URL. The account must have access to the selected model."
+ },
+ "volcengine-agent-plan": {
+  "baseUrl": "https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Volcengine Ark Agent Plan",
+  "alias": "veap",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://console.volcengine.com/ark/region:cn-beijing/subscription/agent-plan",
+  "authHint": "Connect your Volcano Engine account or use an Ark Agent Plan subscription API key."
+ },
+ "volcengine-coding-plan": {
+  "baseUrl": "https://ark.cn-beijing.volces.com/api/coding/v3/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Volcengine Ark Coding Plan",
+  "alias": "vecp",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://console.volcengine.com/ark/region:cn-beijing/subscription/coding-plan",
+  "authHint": "Connect your Volcano Engine account or use an Ark Coding Plan subscription API key."
+ },
+ "agnes-cn": {
+  "baseUrl": "https://api.agnes-ai.cn/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Agnes AI (China)",
+  "alias": "agnescn",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://api.agnes-ai.cn",
+  "authHint": "Get API key from the Agnes CN site."
+ },
+ "alibaba-cn": {
+  "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Alibaba (China)",
+  "alias": "ali-cn",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://dashscope.console.aliyun.com/",
+  "authHint": "Use an API key issued for this provider and region. Subscription-plan keys are not interchangeable with regular API keys."
+ },
+ "openai": {
+  "baseUrl": "https://api.openai.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "OpenAI",
+  "alias": "openai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://platform.openai.com"
+ },
+ "agnes": {
+  "baseUrl": "https://apihub.agnes-ai.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Agnes AI",
+  "alias": "agnes",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://agnes-ai.com"
+ },
+ "muse": {
+  "baseUrl": "https://api.meta.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "format": "openai-responses",
+  "staticHeaders": {
+   "x-api-version": "1.0.0"
+  },
+  "name": "Muse (Meta Model API)",
+  "alias": "muse",
+  "category": "oauth",
+  "authType": "apikey",
+  "website": "https://muse.ai",
+  "passthroughModels": true
+ },
+ "yiyan-web": {
+  "baseUrl": "https://yiyan.baidu.com/eb/chat/conversation/v2",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Baidu Yiyan Web (Free)",
+  "alias": "mweb",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://yiyan.baidu.com",
+  "authHint": "Paste your BDUSS cookie value from yiyan.baidu.com (Baidu Yiyan/ERNIE)."
+ },
+ "meta-web": {
+  "baseUrl": "https://www.meta.ai/api/graphql",
+  "authHeader": "Cookie",
+  "authScheme": "raw",
+  "name": "Meta AI Web (Free)",
+  "alias": "maweb",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://www.meta.ai",
+  "authHint": "Paste your ecto_1_sess cookie value (or full DevTools cookie line) from meta.ai. Optionally include the WS ecto1:... token from the clippy request."
+ },
+ "musat-web": {
+  "baseUrl": "https://muse.ai/api",
+  "authHeader": "Cookie",
+  "authScheme": "raw",
+  "name": "Muse AI Web (Free, Unofficial)",
+  "alias": "musat",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://muse.ai",
+  "authHint": "Paste the hatch_sess cookie value (or the full DevTools cookie line with hatch_gw, hatch_vml and hatch_native_auth_device) from muse.ai; only hatch_sess is required. Unofficial grey-zone lane — may break anytime, violates the site ToS, use at your own risk."
+ },
+ "v1m": {
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "v1m (System One)",
+  "alias": "v1m",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://v1m.ir"
+ },
+ "anthropic": {
+  "baseUrl": "https://api.anthropic.com/v1/messages",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "name": "Anthropic",
+  "alias": "anthropic",
+  "category": "apikey",
+  "website": "https://console.anthropic.com"
+ },
+ "dahl": {
+  "baseUrl": "https://inference.dahl.global/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Dahl Inference",
+  "alias": "dahl",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://dahl.global",
+  "passthroughModels": true
+ },
+ "bai": {
+  "baseUrl": "https://api.b.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "B.AI",
+  "alias": "bai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://b.ai"
+ },
+ "atria": {
+  "baseUrl": "https://api.atria-asi.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Atria Dawn",
+  "alias": "atria",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://atria-asi.ai"
+ },
+ "deepseek": {
+  "baseUrl": "https://api.deepseek.com/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "DeepSeek",
+  "alias": "ds",
+  "category": "apikey",
+  "website": "https://deepseek.com"
+ },
+ "deepseek-web": {
+  "baseUrl": "https://chat.deepseek.com/api/v0/chat/completion",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "DeepSeek Web",
+  "alias": "ds-web",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://chat.deepseek.com",
+  "authHint": "Paste your userToken from chat.deepseek.com — DevTools → Application → Local Storage → userToken — and the site's own cookie header from DevTools → Application → Cookies (the WAF reads it). The form can read both for you from a browser you are already signed in to, or open a throwaway browser for you to sign in to."
+ },
+ "hcnsec": {
+  "baseUrl": "https://api.hcnsec.cn/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "thinkingFormat": "openai",
+  "name": "HCNSec",
+  "alias": "hc",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://api.hcnsec.cn"
+ },
+ "sumopod": {
+  "baseUrl": "https://ai.sumopod.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "SumoPod",
+  "alias": "sumopod",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://sumopod.com"
+ },
+ "martllm": {
+  "baseUrl": "https://api.martllm.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "MartLLM",
+  "alias": "martllm",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://martllm.com"
+ },
+ "aimlapi": {
+  "baseUrl": "https://api.aimlapi.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "AI/ML API",
+  "alias": "aimlapi",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://aimlapi.com"
+ },
+ "subq": {
+  "baseUrl": "https://api.subq.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "thinkingFormat": "subq",
+  "name": "SubQ",
+  "alias": "subq",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://subq.ai"
+ },
+ "groq": {
+  "baseUrl": "https://api.groq.com/openai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Groq",
+  "alias": "groq",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://groq.com"
+ },
+ "nvidia": {
+  "baseUrl": "https://integrate.api.nvidia.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "NVIDIA NIM",
+  "alias": "nvidia",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://developer.nvidia.com/nim"
+ },
+ "conol-web": {
+  "baseUrl": "https://conol.ai/api/sessions",
+  "authHeader": "Cookie",
+  "authScheme": "raw",
+  "name": "Conol (Unofficial/Experimental)",
+  "alias": "cnl",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://conol.ai",
+  "authHint": "Use browser sign-in or paste the Cookie header containing __Secure-better-auth.session_token from conol.ai."
+ },
+ "adapta-web": {
+  "baseUrl": "https://agent.adapta.one",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Adapta.org (Adapta One Web)",
+  "alias": "adp-web",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://agent.adapta.one",
+  "authHint": "Paste the __client cookie value from .clerk.agent.adapta.one. A short-lived session JWT is minted automatically."
+ },
+ "syntx": {
+  "baseUrl": "https://api.syntx.ai",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "SYNTX.ai (Unofficial/Experimental)",
+  "alias": "stx",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://syntx.ai",
+  "authHint": "Paste the Authorization Bearer JWT from syntx.ai. Chat, models and limits use the same token."
+ },
+ "chatplayground": {
+  "baseUrl": "https://app.chatplayground.ai/api/chat",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "ChatPlayground",
+  "alias": "cpl",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://web.chatplayground.ai",
+  "authHint": "Paste a Clerk session JWT or full cookie export containing __client and __session from web.chatplayground.ai."
+ },
+ "notrack-web": {
+  "baseUrl": "https://notrack.ai",
+  "authHeader": "Cookie",
+  "authScheme": "raw",
+  "name": "NoTrack Web (Free)",
+  "alias": "ntw",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://notrack.ai",
+  "authHint": "Log in to notrack.ai and paste the full Cookie header containing uid, si_usr_id and si_ses_id."
+ },
+ "oneminai": {
+  "baseUrl": "https://api.1min.ai/api/chat-with-ai",
+  "authHeader": "API-KEY",
+  "authScheme": "raw",
+  "name": "1min.AI",
+  "alias": "1min",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://1min.ai",
+  "authHint": "Create an API key at docs.1min.ai/docs/api/create-api-key, then paste it here."
+ },
+ "tencent-aistudio-web": {
+  "baseUrl": "https://aistudio.tencent.ai",
+  "authHeader": "Cookie",
+  "authScheme": "raw",
+  "name": "Tencent AI Studio (Free)",
+  "alias": "tasw",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://aistudio.tencent.ai",
+  "authHint": "Log in to aistudio.tencent.ai and paste a request Cookie header containing session tokens."
+ },
+ "huggingchat": {
+  "baseUrl": "https://huggingface.co/chat",
+  "authHeader": "Cookie",
+  "authScheme": "raw",
+  "name": "HuggingChat (Free)",
+  "alias": "huggingchat",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://huggingface.co/chat",
+  "authHint": "Paste the full Cookie header from huggingface.co/chat, including hf-chat."
+ },
+ "haiper": {
+  "baseUrl": "https://api.haiper.ai/v1",
+  "authHeader": "HAIPER_KEY",
+  "authScheme": "raw",
+  "name": "Haiper",
+  "alias": "hp",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://haiper.ai",
+  "authHint": "Get an API key at haiper.ai/haiper-api and send it as HAIPER_KEY."
+ },
+ "udio": {
+  "baseUrl": "https://www.udio.com/api/generate-proxy",
+  "authHeader": "Cookie",
+  "authScheme": "raw",
+  "name": "Udio",
+  "alias": "udio",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://udio.com",
+  "authHint": "Paste the session cookie from udio.com (Supabase auth)."
+ },
+ "gigachat": {
+  "baseUrl": "https://gigachat.devices.sberbank.ru/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "GigaChat (Sber)",
+  "alias": "gigachat",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://developers.sber.ru",
+  "authHint": "Paste the Basic-encoded API key from Sber. It is exchanged for a short-lived Bearer token before inference."
+ },
+ "clova-studio": {
+  "baseUrl": "https://clovastudio.stream.ntruss.com/v3/chat-completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Naver CLOVA Studio",
+  "alias": "clova",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://api.ncloud-docs.com/docs/en/ai-naver-clovastudio-summary",
+  "authHint": "Use a Naver Cloud Platform CLOVA Studio API key as a Bearer token."
+ },
+ "cerebrium": {
+  "baseUrl": "https://api.cerebrium.ai/v4",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Cerebrium",
+  "alias": "cerebrium",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.cerebrium.ai",
+  "authHint": "Set Base URL to your Cerebrium deployment's /run endpoint, then paste its API key as a Bearer token."
+ },
+ "nlpcloud": {
+  "baseUrl": "https://api.nlpcloud.io/v1/gpu",
+  "authHeader": "Authorization",
+  "authScheme": "raw",
+  "name": "NLP Cloud",
+  "alias": "nlpc",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://docs.nlpcloud.com",
+  "authHint": "Use your NLP Cloud API key in Authorization: Token <key>. Chat requests target the chatbot endpoint."
+ },
+ "poe": {
+  "baseUrl": "https://api.poe.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Poe",
+  "alias": "poe",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://creator.poe.com/api-reference",
+  "authHint": "Bearer API key for the Poe OpenAI-compatible API."
+ },
+ "openrouter": {
+  "baseUrl": "https://openrouter.ai/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "HTTP-Referer": "https://endpoint-proxy.local",
+   "X-Title": "Endpoint Proxy"
+  },
+  "thinkingFormat": "openai",
+  "name": "OpenRouter",
+  "alias": "openrouter",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://openrouter.ai"
+ },
+ "cerebras": {
+  "baseUrl": "https://api.cerebras.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Cerebras",
+  "alias": "cerebras",
+  "category": "apikey",
+  "website": "https://www.cerebras.ai"
+ },
+ "together": {
+  "baseUrl": "https://api.together.xyz/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Together AI",
+  "alias": "together",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.together.ai"
+ },
+ "fireworks": {
+  "baseUrl": "https://api.fireworks.ai/inference/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Fireworks AI",
+  "alias": "fireworks",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://fireworks.ai"
+ },
+ "opencode": {
+  "baseUrl": "https://opencode.ai/inference/openai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "defaultApiKey": "public",
+  "noAuth": true,
+  "staticHeaders": {
+   "x-opencode-client": "cli",
+   "User-Agent": "opencode/latest/2.5.1/cli"
+  },
+  "name": "OpenCode Free",
+  "alias": "oc",
+  "category": "free",
+  "authType": "none"
+ },
+ "opencode-server": {
+  "baseUrl": "http://127.0.0.1:4096",
+  "noAuth": true,
+  "authOptional": true,
+  "localByDesign": true,
+  "name": "OpenCode CLI Server",
+  "alias": "ocs",
+  "category": "free",
+  "authType": "none",
+  "website": "https://opencode.ai/docs/server/",
+  "authHint": "Runs against a local OpenCode CLI server at http://127.0.0.1:4096 (OPENCODE_SERVER_URL or a dashboard URL overrides it). No API key is sent; start the server with `opencode serve`."
+ },
+ "opencode-zen": {
+  "baseUrl": "https://opencode.ai/zen/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "x-opencode-client": "desktop",
+   "User-Agent": "opencode/1.19.4"
+  },
+  "name": "OpenCode Zen",
+  "alias": "ocz",
+  "category": "apikey",
+  "website": "https://opencode.ai/auth",
+  "passthroughModels": true
+ },
+ "opendesign": {
+  "baseUrl": "https://amr-link.open-design.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "User-Agent": "9routerx"
+  },
+  "name": "OpenDesign Cloud",
+  "alias": "od",
+  "category": "apikey",
+  "website": "https://open-design.ai/amr",
+  "passthroughModels": true
+ },
+ "gemini": {
+  "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "format": "gemini-openai",
+  "name": "Gemini",
+  "alias": "gemini",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://ai.google.dev"
+ },
+ "google-ai-plan": {
+  "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "format": "gemini-native",
+  "staticHeaders": {
+   "User-Agent": "opencode/2.5.1"
+  },
+  "name": "Google AI Ultra",
+  "alias": "gaip",
+  "category": "oauth",
+  "website": "https://ai.dev/connect"
+ },
+ "gemini-web": {
+  "baseUrl": "https://gemini.google.com/app",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "defaultApiKey": "anonymous",
+  "noAuth": true,
+  "name": "Gemini Web",
+  "alias": "gweb",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://gemini.google.com",
+  "authHint": "Optional. Works with no cookie at all — an anonymous gemini.google.com session reaches one model. To reach the others, copy the WHOLE cookie header of a signed-in tab (DevTools → Application → Cookies) including __Secure-1PSIDTS. That cookie is what carries the session into the model registry; without it the site answers as an anonymous visitor, so the session stays on one model. IMPORTANT: copy the cookies from an Incognito window that you close right after, not from a normal tab. Google rotates __Secure-1PSIDTS every few minutes, and a browser that is still open keeps rotating the same session — the router and the browser then cancel each other's session out and the account is signed out. A closed Incognito window is not rotating anything, so the router's renewal is the only one."
+ },
+ "antigravity": {
+  "baseUrl": "https://cloudcode-pa.googleapis.com",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "format": "gemini-native",
+  "name": "Antigravity",
+  "alias": "ag",
+  "category": "oauth",
+  "website": "https://antigravity.google"
+ },
+ "github": {
+  "baseUrl": "https://api.githubcopilot.com/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "GitHub Copilot",
+  "alias": "gh",
+  "category": "oauth",
+  "authType": "apikey",
+  "website": "https://github.com/features/copilot"
+ },
+ "mistral": {
+  "baseUrl": "https://api.mistral.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Mistral",
+  "alias": "mistral",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://mistral.ai"
+ },
+ "perplexity": {
+  "baseUrl": "https://api.perplexity.ai/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "X-Pplx-Integration": "9routerx"
+  },
+  "name": "Perplexity",
+  "alias": "pplx",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.perplexity.ai"
+ },
+ "xai": {
+  "baseUrl": "https://api.x.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "xAI (Grok)",
+  "alias": "xai",
+  "category": "oauth",
+  "website": "https://x.ai"
+ },
+ "cohere": {
+  "baseUrl": "https://api.cohere.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Cohere",
+  "alias": "cohere",
+  "category": "apikey",
+  "website": "https://cohere.com"
+ },
+ "ollama": {
+  "baseUrl": "https://ollama.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Ollama Cloud",
+  "alias": "ollama",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://ollama.com"
+ },
+ "siliconflow": {
+  "baseUrl": "https://api.siliconflow.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "thinkingFormat": "openai",
+  "name": "SiliconFlow",
+  "alias": "siliconflow",
+  "category": "apikey",
+  "website": "https://cloud.siliconflow.com"
+ },
+ "sensenova": {
+  "baseUrl": "https://token.sensenova.cn/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "SenseNova",
+  "alias": "sensenova",
+  "category": "apikey",
+  "website": "https://token.sensenova.cn"
+ },
+ "cloudflare-ai": {
+  "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "thinkingFormat": "openai",
+  "name": "Cloudflare",
+  "alias": "cf",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://developers.cloudflare.com/workers-ai/"
+ },
+ "mimo-free": {
+  "baseUrl": "https://api.xiaomimimo.com/api/free-ai/openai/chat",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "defaultApiKey": "mimo-dynamic",
+  "noAuth": true,
+  "hidden": true,
+  "name": "MiMo Code Free",
+  "alias": "mmf",
+  "category": "free"
+ },
+ "blackbox": {
+  "baseUrl": "https://api.blackbox.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "thinkingFormat": "openai",
+  "name": "Blackbox AI",
+  "alias": "bb",
+  "category": "apikey",
+  "website": "https://blackbox.ai"
+ },
+ "featherless": {
+  "baseUrl": "https://api.featherless.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Featherless",
+  "alias": "fl",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://featherless.ai"
+ },
+ "hyperbolic": {
+  "baseUrl": "https://api.hyperbolic.xyz/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Hyperbolic",
+  "alias": "hyp",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://hyperbolic.xyz"
+ },
+ "kilocode": {
+  "baseUrl": "https://api.kilo.ai/api/openrouter/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Kilo Code",
+  "alias": "kc",
+  "category": "oauth",
+  "website": "https://kilocode.ai"
+ },
+ "megabrain": {
+  "baseUrl": "https://api.getmegabrain.com/api/openrouter/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "MegaBrain",
+  "alias": "mb",
+  "category": "oauth",
+  "website": "https://getmegabrain.com",
+  "authHint": "Sign in with your MegaBrain account (device code), or paste an mb-v1-... MegaBrain API key. A paid plan covers the included models (Auto, GLM, Kimi, MiniMax, Grok, DeepSeek, Qwen) within its session and weekly limits; Claude, GPT and Gemini are paid from the account's credits."
+ },
+ "maritalk": {
+  "baseUrl": "https://chat.maritaca.ai/api/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "key",
+  "name": "Maritalk",
+  "alias": "maritalk",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://chat.maritaca.ai"
+ },
+ "openference": {
+  "baseUrl": "https://api.openference.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Openference",
+  "alias": "of",
+  "category": "oauth",
+  "website": "https://openference.com",
+  "authHint": "Sign in with your Openference account (OAuth PKCE). The login redirects to 127.0.0.1:56123/callback — paste the callback URL if your browser does not hand it to the dashboard automatically.",
+  "passthroughModels": true
+ },
+ "jetbrains": {
+  "authHeader": "Grazie-Authenticate-JWT",
+  "authScheme": "raw",
+  "staticHeaders": {
+   "name": "Pulse",
+   "version": "1"
+  },
+  "name": "JetBrains AI (Grazie)",
+  "alias": "jb",
+  "category": "oauth",
+  "authType": "oauth",
+  "website": "https://www.jetbrains.com/ai/",
+  "authHint": "Sign in with your JetBrains account (OAuth PKCE). The login redirects to http://localhost:62345/ — approve in the browser and return to the dashboard; paste the callback URL if the browser does not hand it back automatically."
+ },
+ "workbuddy": {
+  "baseUrl": "https://www.workbuddy.ai/v2/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "User-Agent": "WorkBuddy/5.5.6",
+   "X-Product": "SaaS",
+   "X-IDE-Type": "WorkBuddy",
+   "X-IDE-Name": "WorkBuddy",
+   "X-IDE-Version": "5.5.6",
+   "X-Requested-With": "XMLHttpRequest",
+   "X-Domain": "www.workbuddy.ai"
+  },
+  "name": "WorkBuddy",
+  "alias": "wb",
+  "category": "oauth",
+  "website": "https://www.workbuddy.ai",
+  "authHint": "Tencent WorkBuddy (www.workbuddy.ai). Authorize the CLI device flow in the popup; the gateway then polls for the one-shot token and attaches the required X-Product: SaaS header. The model roster is discovered live from the authenticated catalogue. WorkBuddy only accepts streaming requests, which the gateway accumulates back into a JSON response for non-streaming callers.",
+  "passthroughModels": true
+ },
+ "nanobanana": {
+  "baseUrl": "https://api.nanobananaapi.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "NanoBanana API",
+  "alias": "nb",
+  "category": "apikey",
+  "website": "https://nanobananaapi.ai"
+ },
+ "opencode-go": {
+  "baseUrl": "https://opencode.ai/zen/go/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "OpenCode Go",
+  "alias": "ocg",
+  "category": "apikey",
+  "website": "https://opencode.ai/auth"
+ },
+ "venice": {
+  "baseUrl": "https://api.venice.ai/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "thinkingFormat": "openai",
+  "name": "Venice AI",
+  "alias": "venice",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://venice.ai"
+ },
+ "vercel-ai-gateway": {
+  "baseUrl": "https://ai-gateway.vercel.sh/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "thinkingFormat": "openai",
+  "name": "Vercel AI Gateway",
+  "alias": "vercel",
+  "category": "apikey",
+  "website": "https://vercel.com/ai-gateway"
+ },
+ "volcengine-ark": {
+  "baseUrl": "https://ark.cn-beijing.volces.com/api/coding/v3/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Volcengine Ark",
+  "alias": "ark",
+  "category": "apikey",
+  "website": "https://ark.cn-beijing.volces.com"
+ },
+ "xiaomi-mimo": {
+  "baseUrl": "https://api.xiaomimimo.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Xiaomi MiMo",
+  "alias": "mimo",
+  "category": "oauth",
+  "authType": "apikey",
+  "website": "https://xiaomimimo.com"
+ },
+ "xiaomi-tokenplan": {
+  "baseUrl": "https://token-plan-sgp.xiaomimimo.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Xiaomi MiMo (Token Plan)",
+  "alias": "xmtp",
+  "category": "apikey",
+  "website": "https://mimo.xiaomi.com"
+ },
+ "chutes": {
+  "baseUrl": "https://llm.chutes.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Chutes AI",
+  "alias": "ch",
+  "category": "apikey",
+  "website": "https://chutes.ai"
+ },
+ "cline": {
+  "baseUrl": "https://api.cline.bot/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Cline",
+  "alias": "cl",
+  "category": "oauth",
+  "website": "https://cline.bot"
+ },
+ "alicode": {
+  "baseUrl": "https://coding.dashscope.aliyuncs.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "preserveCacheControl": true,
+  "name": "Alibaba",
+  "alias": "alicode",
+  "category": "apikey",
+  "website": "https://bailian.console.aliyun.com"
+ },
+ "alicode-intl": {
+  "baseUrl": "https://coding-intl.dashscope.aliyuncs.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "preserveCacheControl": true,
+  "name": "Alibaba Coding",
+  "alias": "alicode-intl",
+  "category": "apikey",
+  "website": "https://www.alibabacloud.com/product/coding"
+ },
+ "byteplus": {
+  "baseUrl": "https://ark.ap-southeast.bytepluses.com/api/coding/v3/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "BytePlus ModelArk",
+  "alias": "bpm",
+  "category": "freetier",
+  "website": "https://console.byteplus.com/ark"
+ },
+ "codebuddy-cn": {
+  "baseUrl": "https://copilot.tencent.com/v2/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "User-Agent": "CLI/2.133.1 CodeBuddy/2.133.1",
+   "X-Product": "SaaS",
+   "X-IDE-Type": "CLI",
+   "X-IDE-Name": "CLI",
+   "X-IDE-Version": "2.133.1",
+   "X-Domain": "www.codebuddy.cn",
+   "x-requested-with": "XMLHttpRequest",
+   "x-codebuddy-request": "1"
+  },
+  "thinkingFormat": "openai",
+  "name": "CodeBuddy CN",
+  "alias": "cbcn",
+  "category": "oauth",
+  "website": "https://copilot.tencent.com"
+ },
+ "codebuddy-intl": {
+  "baseUrl": "https://www.codebuddy.ai/v2/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "X-Product": "SaaS",
+   "X-IDE-Type": "CLI",
+   "X-IDE-Name": "CLI",
+   "x-requested-with": "XMLHttpRequest",
+   "x-codebuddy-request": "1"
+  },
+  "thinkingFormat": "openai",
+  "name": "CodeBuddy",
+  "alias": "cbai",
+  "category": "oauth",
+  "website": "https://www.codebuddy.ai"
+ },
+ "gitlab": {
+  "baseUrl": "https://gitlab.com/api/v4/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "hidden": true,
+  "name": "GitLab Duo",
+  "alias": "gitlab",
+  "category": "oauth",
+  "website": "https://gitlab.com",
+  "authHint": "Register an OAuth application on your GitLab instance (redirect URI: this dashboard's /callback), then sign in — the flow requests the api, read_user and ai_features scopes so Duo Workflow models answer. Self-hosted instances work too: set the instance base URL during login."
+ },
+ "glm-cn": {
+  "baseUrl": "https://open.bigmodel.cn/api/coding/paas/v4/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "GLM (China)",
+  "alias": "glm-cn",
+  "category": "apikey",
+  "website": "https://open.bigmodel.cn"
+ },
+ "glm": {
+  "baseUrl": "https://api.z.ai/api/coding/paas/v4/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Zai GLM Coding",
+  "alias": "glm",
+  "category": "oauth",
+  "website": "https://open.bigmodel.cn"
+ },
+ "ai21": {
+  "baseUrl": "https://api.ai21.com/studio/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "AI21 Labs",
+  "alias": "ai21",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.ai21.com"
+ },
+ "codestral": {
+  "baseUrl": "https://codestral.mistral.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Codestral",
+  "alias": "codestral",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://mistral.ai"
+ },
+ "writer": {
+  "baseUrl": "https://api.writer.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Writer",
+  "alias": "writer",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://dev.writer.com"
+ },
+ "upstage": {
+  "baseUrl": "https://api.upstage.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Upstage",
+  "alias": "upstage",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.upstage.ai"
+ },
+ "reka": {
+  "baseUrl": "https://api.reka.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Reka",
+  "alias": "reka",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://docs.reka.ai/chat/overview"
+ },
+ "liquid": {
+  "baseUrl": "https://inference.liquid.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Liquid AI",
+  "alias": "liquid",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://liquid.ai"
+ },
+ "inception": {
+  "baseUrl": "https://api.inceptionlabs.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Inception",
+  "alias": "inception",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://docs.inceptionlabs.ai"
+ },
+ "galadriel": {
+  "baseUrl": "https://api.galadriel.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Galadriel",
+  "alias": "galadriel",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://galadriel.com"
+ },
+ "pioneer": {
+  "baseUrl": "https://api.pioneer.ai/v1/chat/completions",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "name": "Pioneer AI",
+  "alias": "pn",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://pioneer.ai"
+ },
+ "yi": {
+  "baseUrl": "https://api.lingyiwanwu.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Yi (01.AI)",
+  "alias": "yi",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://01.ai"
+ },
+ "arcee-ai": {
+  "baseUrl": "https://api.arcee.ai/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Arcee AI",
+  "alias": "arcee",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://arcee.ai",
+  "passthroughModels": true
+ },
+ "bigmodel": {
+  "baseUrl": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "BigModel.cn (Zhipu)",
+  "alias": "bigmodel",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://open.bigmodel.cn",
+  "passthroughModels": true
+ },
+ "stepfun": {
+  "baseUrl": "https://api.stepfun.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "StepFun",
+  "alias": "stepfun",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://stepfun.com"
+ },
+ "sparkdesk": {
+  "baseUrl": "https://spark-api-open.xf-yun.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "SparkDesk",
+  "alias": "sparkdesk",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://xinghuo.xfyun.cn"
+ },
+ "internlm": {
+  "baseUrl": "https://chat.intern-ai.org.cn/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "InternLM (Intern-S1)",
+  "alias": "internlm",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://internlm.intern-ai.org.cn/"
+ },
+ "longcat": {
+  "baseUrl": "https://api.longcat.chat/openai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "LongCat AI",
+  "alias": "lc",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://longcat.chat/platform/docs"
+ },
+ "ant-ling": {
+  "baseUrl": "https://api.ant-ling.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Ant Ling / Ring (inclusionAI)",
+  "alias": "ling",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://developer.ant-ling.com/en/docs/"
+ },
+ "coze": {
+  "baseUrl": "https://api.coze.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Coze",
+  "alias": "coze",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://coze.com"
+ },
+ "plamo": {
+  "baseUrl": "https://api.platform.preferredai.jp/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "PLaMo",
+  "alias": "plamo",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://plamo.preferredai.jp/api"
+ },
+ "sarvam": {
+  "baseUrl": "https://api.sarvam.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Sarvam AI",
+  "alias": "sarvam",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://docs.sarvam.ai"
+ },
+ "typhoon": {
+  "baseUrl": "https://api.opentyphoon.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Typhoon",
+  "alias": "typhoon",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://docs.opentyphoon.ai"
+ },
+ "qwen-cloud": {
+  "baseUrl": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Qwen Cloud",
+  "alias": "qwc",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.qwencloud.com/",
+  "passthroughModels": true
+ },
+ "alibaba": {
+  "baseUrl": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Alibaba Cloud Model Studio",
+  "alias": "alibaba",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://bailian.console.alibabacloud.com/",
+  "passthroughModels": true
+ },
+ "qwen-cloud-token-plan": {
+  "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Qwen Cloud Token Plan",
+  "alias": "qct",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.qwencloud.com/pricing/token-plan"
+ },
+ "xiaomi-mimo-token-plan": {
+  "baseUrl": "https://token-plan-sgp.xiaomimimo.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Xiaomi MiMo Token Plan",
+  "alias": "mimotp",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://mimo.mi.com"
+ },
+ "baichuan": {
+  "baseUrl": "https://api.baichuan-ai.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Baichuan",
+  "alias": "baichuan",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.baichuan-ai.com/"
+ },
+ "volcengine": {
+  "baseUrl": "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Volcengine",
+  "alias": "volcengine",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.volcengine.com"
+ },
+ "doubao": {
+  "baseUrl": "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Doubao",
+  "alias": "doubao",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://doubao.com"
+ },
+ "zai": {
+  "baseUrl": "https://api.z.ai/api/anthropic/v1/messages?beta=true",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "staticHeaders": {
+   "Anthropic-Version": "2023-06-01"
+  },
+  "upstreamIsAnthropic": true,
+  "name": "Z.AI",
+  "alias": "zai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://z.ai/model-api"
+ },
+ "sealion": {
+  "baseUrl": "https://api.sea-lion.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "SEA-LION",
+  "alias": "sealion",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://sea-lion.ai"
+ },
+ "deepinfra": {
+  "baseUrl": "https://api.deepinfra.com/v1/openai/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "DeepInfra",
+  "alias": "deepinfra",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://deepinfra.com"
+ },
+ "baseten": {
+  "baseUrl": "https://inference.baseten.co/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Baseten",
+  "alias": "baseten",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://baseten.co"
+ },
+ "heroku": {
+  "baseUrl": "https://us.inference.heroku.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Heroku AI",
+  "alias": "heroku",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.heroku.com"
+ },
+ "novita": {
+  "baseUrl": "https://api.novita.ai/openai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Novita AI",
+  "alias": "novita",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://novita.ai"
+ },
+ "nscale": {
+  "baseUrl": "https://inference.api.nscale.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "nScale",
+  "alias": "nscale",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://nscale.com"
+ },
+ "publicai": {
+  "baseUrl": "https://api.publicai.co/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "PublicAI",
+  "alias": "publicai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://publicai.co"
+ },
+ "wandb": {
+  "baseUrl": "https://api.inference.wandb.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Weights & Biases Inference",
+  "alias": "wandb",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://wandb.ai"
+ },
+ "ollama-cloud": {
+  "baseUrl": "https://ollama.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Ollama Cloud",
+  "alias": "ollamacloud",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://ollama.com/settings/keys",
+  "passthroughModels": true
+ },
+ "modelscope": {
+  "baseUrl": "https://api-inference.modelscope.cn/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "ModelScope",
+  "alias": "ms",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://modelscope.cn",
+  "passthroughModels": true
+ },
+ "digitalocean": {
+  "baseUrl": "https://inference.do-ai.run/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "DigitalOcean",
+  "alias": "digitalocean",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://docs.digitalocean.com/products/ai-platform/",
+  "passthroughModels": true
+ },
+ "lambda-ai": {
+  "baseUrl": "https://api.lambda.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Lambda AI",
+  "alias": "lambda",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://lambda.ai"
+ },
+ "bytez": {
+  "baseUrl": "https://api.bytez.com/models/v2/openai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Bytez",
+  "alias": "bytez",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://bytez.com"
+ },
+ "inference-net": {
+  "baseUrl": "https://api.inference.net/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Inference.net",
+  "alias": "inet",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://inference.net"
+ },
+ "hetzner": {
+  "baseUrl": "https://inference.hetzner.com/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Hetzner Inference API",
+  "alias": "hetzner",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://experiments.hetzner.com/inference"
+ },
+ "modal": {
+  "baseUrl": "https://api.modal.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Modal",
+  "alias": "mdl",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://modal.com/docs"
+ },
+ "predibase": {
+  "baseUrl": "https://serving.app.predibase.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Predibase",
+  "alias": "predibase",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://predibase.com"
+ },
+ "grokified": {
+  "baseUrl": "https://api.grokified.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Grokified",
+  "alias": "grokified",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://grokified.com"
+ },
+ "featherless-ai": {
+  "baseUrl": "https://api.featherless.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Featherless AI",
+  "alias": "featherless-ai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://featherless.ai"
+ },
+ "ovhcloud": {
+  "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "name": "OVHcloud AI",
+  "alias": "ovhcloud",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.ovhcloud.com"
+ },
+ "kie": {
+  "baseUrl": "https://api.kie.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "KIE.AI",
+  "alias": "kie",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://kie.ai"
+ },
+ "openvecta": {
+  "baseUrl": "https://api.openvecta.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "OpenVecta",
+  "alias": "openvecta",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://openvecta.com"
+ },
+ "scaleway": {
+  "baseUrl": "https://api.scaleway.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Scaleway AI",
+  "alias": "scw",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.scaleway.com/en/docs/ai-data/generative-apis/"
+ },
+ "nube": {
+  "baseUrl": "https://ai.nube.sh/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Nube.sh",
+  "alias": "nube",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://nube.sh",
+  "passthroughModels": true
+ },
+ "ainetcafe": {
+  "baseUrl": "https://microquickjs.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "ainetcafe",
+  "alias": "ainetcafe",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://ainetcafe.com/k3/",
+  "passthroughModels": true
+ },
+ "seekai": {
+  "baseUrl": "https://seekai.cc/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "SeekAi",
+  "alias": "ska",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://seekai.cc",
+  "passthroughModels": true
+ },
+ "tabitoken": {
+  "baseUrl": "https://tabitoken.com/v1/messages",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "staticHeaders": {
+   "Anthropic-Version": "2023-06-01"
+  },
+  "upstreamIsAnthropic": true,
+  "name": "TabiToken",
+  "alias": "tabitoken",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://tabitoken.com",
+  "passthroughModels": true
+ },
+ "speka": {
+  "baseUrl": "https://speka.me/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Speka AI",
+  "alias": "speka",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://speka.me",
+  "passthroughModels": true
+ },
+ "agentrouter": {
+  "baseUrl": "https://agentrouter.org/v1/messages",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "staticHeaders": {
+   "Anthropic-Version": "2023-06-01"
+  },
+  "upstreamIsAnthropic": true,
+  "name": "AgentRouter",
+  "alias": "agentrouter",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://agentrouter.org",
+  "passthroughModels": true
+ },
+ "anyapi": {
+  "baseUrl": "https://api.anyapi.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "AnyAPI AI",
+  "alias": "anyapi",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://anyapi.ai",
+  "passthroughModels": true
+ },
+ "ainative": {
+  "baseUrl": "https://api.ainative.studio/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "AINative Studio",
+  "alias": "ainative",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://ainative.studio",
+  "passthroughModels": true
+ },
+ "aion": {
+  "baseUrl": "https://api.aionlabs.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Aion Labs",
+  "alias": "aion",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.aionlabs.ai",
+  "passthroughModels": true
+ },
+ "apmix": {
+  "baseUrl": "https://api.apmix.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Apmix",
+  "alias": "apmix",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://apmix.ai"
+ },
+ "auriko": {
+  "baseUrl": "https://api.auriko.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Auriko",
+  "alias": "auriko",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.auriko.ai",
+  "passthroughModels": true
+ },
+ "beatapi": {
+  "baseUrl": "https://api.beatapi.io/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "BeatAPI",
+  "alias": "beatapi",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://beatapi.io",
+  "passthroughModels": true
+ },
+ "chatanywhere": {
+  "baseUrl": "https://api.chatanywhere.org/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "ChatAnywhere",
+  "alias": "chatanywhere",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://chatanywhere.tech",
+  "passthroughModels": true
+ },
+ "chenzk": {
+  "baseUrl": "https://chenzk.top/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Chenzk API",
+  "alias": "chenzk",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://chenzk.top",
+  "passthroughModels": true
+ },
+ "cloudcode-one": {
+  "baseUrl": "https://api.cloudcode.one/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "CloudCode.ONE",
+  "alias": "cloudcode-one",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://cloudcode.one",
+  "passthroughModels": true
+ },
+ "crof": {
+  "baseUrl": "https://crof.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "CrofAI",
+  "alias": "crof",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://crof.ai"
+ },
+ "demonroute": {
+  "baseUrl": "https://api.demonroute.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Demon Route",
+  "alias": "demonroute",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://demonroute.com",
+  "passthroughModels": true
+ },
+ "dgrid": {
+  "baseUrl": "https://api.dgrid.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "DGrid",
+  "alias": "dgrid",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://dgrid.ai",
+  "passthroughModels": true
+ },
+ "dit": {
+  "baseUrl": "https://api.dit.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "DIT.ai",
+  "alias": "dai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://dit.ai"
+ },
+ "dxnt": {
+  "baseUrl": "https://www.dxnt.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "DXNT / DX Token",
+  "alias": "dxnt",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.dxnt.com",
+  "passthroughModels": true
+ },
+ "electronhub": {
+  "baseUrl": "https://api.electronhub.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Electron Hub",
+  "alias": "electronhub",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.electronhub.ai",
+  "passthroughModels": true
+ },
+ "empiriolabs": {
+  "baseUrl": "https://api.empiriolabs.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "EmpirioLabs AI",
+  "alias": "empiriolabs",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://empiriolabs.ai",
+  "passthroughModels": true
+ },
+ "eurouter": {
+  "baseUrl": "https://api.eurouter.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "EURouter",
+  "alias": "eurouter",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://eurouter.ai",
+  "passthroughModels": true
+ },
+ "factory": {
+  "baseUrl": "https://api.factory.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Factory",
+  "alias": "factory",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://factory.ai"
+ },
+ "fastrouter": {
+  "baseUrl": "https://api.fastrouter.ai/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "FastRouter",
+  "alias": "fastrouter",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://fastrouter.ai",
+  "passthroughModels": true
+ },
+ "free-ai": {
+  "baseUrl": "https://api.free.ai/v1/chat/",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Free.ai",
+  "alias": "free-ai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://free.ai",
+  "passthroughModels": true
+ },
+ "freeaiapikey": {
+  "baseUrl": "https://api.freeaiapikey.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "FreeAIAPIKey",
+  "alias": "faik",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://freeaiapikey.com"
+ },
+ "freeinference": {
+  "baseUrl": "https://freeinference.org/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "FreeInference",
+  "alias": "freeinference",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://freeinference.org",
+  "passthroughModels": true
+ },
+ "freemodel-dev": {
+  "baseUrl": "https://api.freemodel.dev/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "FreeModel.dev",
+  "alias": "fmd",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://freemodel.dev"
+ },
+ "freetheai": {
+  "baseUrl": "https://api.freetheai.org/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "FreeTheAi",
+  "alias": "fta",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://freetheai.org",
+  "passthroughModels": true
+ },
+ "g4f-gemini": {
+  "baseUrl": "https://g4f.space/api/gemini/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "g4f.space — Gemini",
+  "alias": "g4fgem",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://g4f.space",
+  "passthroughModels": true
+ },
+ "g4f-groq": {
+  "baseUrl": "https://g4f.space/api/groq/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "g4f.space — Groq",
+  "alias": "g4fgroq",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://g4f.space",
+  "passthroughModels": true
+ },
+ "g4f-nvidia": {
+  "baseUrl": "https://g4f.space/api/nvidia/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "g4f.space — NVIDIA",
+  "alias": "g4fnv",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://g4f.space",
+  "passthroughModels": true
+ },
+ "g4f-ollama": {
+  "baseUrl": "https://g4f.space/api/ollama/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "g4f.space — Ollama",
+  "alias": "g4foll",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://g4f.space",
+  "passthroughModels": true
+ },
+ "g4f-pollinations": {
+  "baseUrl": "https://g4f.space/api/pollinations/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "g4f.space — Pollinations",
+  "alias": "g4fpol",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://g4f.space",
+  "passthroughModels": true
+ },
+ "gisoo": {
+  "baseUrl": "https://gisoo.pro/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Gisoo",
+  "alias": "gisoo",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://gisoo.pro",
+  "passthroughModels": true
+ },
+ "gitlawb": {
+  "baseUrl": "https://opengateway.gitlawb.com/v1/xiaomi-mimo/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "User-Agent": "OpenClaude/1.0 (linux; x86_64)",
+   "X-Title": "OpenClaude CLI",
+   "HTTP-Referer": "https://github.com/Gitlawb/openclaude"
+  },
+  "name": "Gitlawb Opengateway (MiMo)",
+  "alias": "glb",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://opengateway.gitlawb.com"
+ },
+ "greenpt": {
+  "baseUrl": "https://api.greenpt.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "GreenPT",
+  "alias": "greenpt",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://greenpt.com",
+  "passthroughModels": true
+ },
+ "helbi": {
+  "baseUrl": "https://api.helbi.id/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Helbi",
+  "alias": "helbi",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://helbi.id"
+ },
+ "helixmind": {
+  "baseUrl": "https://helixmind.online/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "HelixMind",
+  "alias": "helixmind",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://helixmind.online",
+  "passthroughModels": true
+ },
+ "helyxai": {
+  "baseUrl": "https://helyxai.space/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Helyx AI",
+  "alias": "helyxai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://helyxai.space",
+  "passthroughModels": true
+ },
+ "literouter": {
+  "baseUrl": "https://api.literouter.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "LiteRouter",
+  "alias": "literouter",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://literouter.com",
+  "passthroughModels": true
+ },
+ "llm-kiwi": {
+  "baseUrl": "https://api.llm.kiwi/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "LLM.Kiwi",
+  "alias": "llmkiwi",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://llm.kiwi",
+  "passthroughModels": true
+ },
+ "llmgateway": {
+  "baseUrl": "https://api.llmgateway.io/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "LLM Gateway",
+  "alias": "llmgateway",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://llmgateway.io",
+  "passthroughModels": true
+ },
+ "logfare": {
+  "baseUrl": "https://logfare.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Logfare",
+  "alias": "logfare",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://logfare.ai",
+  "passthroughModels": true
+ },
+ "lyceum": {
+  "baseUrl": "https://api.lyceum.technology/openai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Lyceum",
+  "alias": "lyceum",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://lyceum.technology",
+  "passthroughModels": true
+ },
+ "mixlayer": {
+  "baseUrl": "https://models.mixlayer.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Mixlayer",
+  "alias": "mixlayer",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.mixlayer.com",
+  "passthroughModels": true
+ },
+ "mnn-ai": {
+  "baseUrl": "https://api.mnnai.ru/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "MNN AI",
+  "alias": "mnn-ai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://mnnai.ru",
+  "passthroughModels": true
+ },
+ "naga-ac": {
+  "baseUrl": "https://api.naga.ac/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Naga.ac",
+  "alias": "naga",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://naga.ac",
+  "passthroughModels": true
+ },
+ "nanogpt": {
+  "baseUrl": "https://nano-gpt.com/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "NanoGPT",
+  "alias": "nanogpt",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://nano-gpt.com"
+ },
+ "nara": {
+  "baseUrl": "https://router.bynara.id/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "NaraRouter",
+  "alias": "nara",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://bynara.id"
+ },
+ "navy": {
+  "baseUrl": "https://api.navy/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "NavyAI",
+  "alias": "navy",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://api.navy",
+  "passthroughModels": true
+ },
+ "ofoxai": {
+  "baseUrl": "https://api.ofox.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "OfoxAI",
+  "alias": "ofoxai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://ofox.ai",
+  "passthroughModels": true
+ },
+ "onomeo": {
+  "baseUrl": "https://onomeo.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "onomeo",
+  "alias": "onomeo",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://onomeo.com",
+  "passthroughModels": true
+ },
+ "openference-api": {
+  "baseUrl": "https://api.openference.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Openference API",
+  "alias": "ofa",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://openference.com",
+  "passthroughModels": true
+ },
+ "opper": {
+  "baseUrl": "https://api.opper.ai/v3/compat/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Opper",
+  "alias": "opper",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://opper.ai",
+  "passthroughModels": true
+ },
+ "paraloncloud": {
+  "baseUrl": "https://paraloncloud.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "ParalonCloud",
+  "alias": "paralon",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://paraloncloud.com"
+ },
+ "poixe-ai": {
+  "baseUrl": "https://api.poixe.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Poixe AI",
+  "alias": "poixe-ai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://poixe.com",
+  "passthroughModels": true
+ },
+ "qiniu": {
+  "baseUrl": "https://api.qnaigc.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Qiniu",
+  "alias": "qiniu",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.qiniu.com",
+  "passthroughModels": true
+ },
+ "regolo": {
+  "baseUrl": "https://api.regolo.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Regolo AI",
+  "alias": "regolo",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://regolo.ai",
+  "passthroughModels": true
+ },
+ "requesty": {
+  "baseUrl": "https://router.requesty.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Requesty",
+  "alias": "requesty",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://requesty.ai",
+  "passthroughModels": true
+ },
+ "routeway": {
+  "baseUrl": "https://api.routeway.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Routeway",
+  "alias": "routeway",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://routeway.ai",
+  "passthroughModels": true
+ },
+ "unorouter": {
+  "baseUrl": "https://api.unorouter.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "UnoRouter",
+  "alias": "unorouter",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://unorouter.ai",
+  "passthroughModels": true
+ },
+ "void-ai": {
+  "baseUrl": "https://api.voidai.app/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Void AI",
+  "alias": "void-ai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://voidai.app",
+  "passthroughModels": true
+ },
+ "wafer": {
+  "baseUrl": "https://pass.wafer.ai/v1/messages",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "Anthropic-Version": "2023-06-01"
+  },
+  "upstreamIsAnthropic": true,
+  "name": "Wafer AI",
+  "alias": "wafer",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://wafer.ai"
+ },
+ "xkiro": {
+  "baseUrl": "https://api.xkiro.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "xKiro",
+  "alias": "xkiro",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://xkiro.com"
+ },
+ "y-api": {
+  "baseUrl": "https://api.y-api.bestvirtualgoods.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Y-API",
+  "alias": "y-api",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://y-api.bestvirtualgoods.com",
+  "passthroughModels": true
+ },
+ "yolo-auto": {
+  "baseUrl": "https://yolo-auto.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Yolo-Auto",
+  "alias": "yolo-auto",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://yolo-auto.com",
+  "passthroughModels": true
+ },
+ "zenmux": {
+  "baseUrl": "https://zenmux.ai/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "ZenMux",
+  "alias": "zm",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://zenmux.ai"
+ },
+ "zerolimitai": {
+  "baseUrl": "https://www.zerolimitai.com/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "ZeroLimitAI",
+  "alias": "zerolimitai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.zerolimitai.com",
+  "passthroughModels": true
+ },
+ "zylo-api": {
+  "baseUrl": "https://api.zyloai.net/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Zylo API",
+  "alias": "zylo",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://zyloai.net",
+  "passthroughModels": true
+ },
+ "orcarouter": {
+  "baseUrl": "https://api.orcarouter.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "HTTP-Referer": "https://endpoint-proxy.local",
+   "X-Title": "Endpoint Proxy"
+  },
+  "name": "OrcaRouter",
+  "alias": "orcarouter",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.orcarouter.ai"
+ },
+ "meganova-ai": {
+  "baseUrl": "https://api.meganova.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "MegaNova AI",
+  "alias": "meganova-ai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://meganova.ai",
+  "passthroughModels": true
+ },
+ "docker-model-runner": {
+  "baseUrl": "http://localhost:12434/engines/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "localByDesign": true,
+  "name": "Docker Model Runner",
+  "alias": "dmr",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://docs.docker.com/ai/model-runner/",
+  "authHint": "Runs locally with an optional API key. Leave the key empty for an unauthenticated server; a supplied key is forwarded as Bearer authentication.",
+  "noAuth": true
+ },
+ "lemonade": {
+  "baseUrl": "http://localhost:13305/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "localByDesign": true,
+  "name": "Lemonade Server",
+  "alias": "lemonade",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://lemonade-server.ai",
+  "authHint": "Runs locally with an optional API key. Leave the key empty for an unauthenticated server; a supplied key is forwarded as Bearer authentication.",
+  "noAuth": true
+ },
+ "llama-cpp": {
+  "baseUrl": "http://127.0.0.1:8080/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "localByDesign": true,
+  "name": "llama.cpp",
+  "alias": "llamacpp",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://github.com/ggml-org/llama.cpp",
+  "authHint": "Runs locally with an optional API key. Leave the key empty for an unauthenticated server; a supplied key is forwarded as Bearer authentication.",
+  "noAuth": true
+ },
+ "llamafile": {
+  "baseUrl": "http://127.0.0.1:8080/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "localByDesign": true,
+  "name": "Llamafile",
+  "alias": "llamafile",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://github.com/Mozilla-Ocho/llamafile",
+  "authHint": "Runs locally with an optional API key. Leave the key empty for an unauthenticated server; a supplied key is forwarded as Bearer authentication.",
+  "noAuth": true
+ },
+ "lm-studio": {
+  "baseUrl": "http://localhost:1234/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "localByDesign": true,
+  "name": "LM Studio",
+  "alias": "lmstudio",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://lmstudio.ai",
+  "authHint": "Runs locally with an optional API key. Leave the key empty for an unauthenticated server; a supplied key is forwarded as Bearer authentication.",
+  "noAuth": true
+ },
+ "mlx-gemma": {
+  "baseUrl": "http://localhost:11435/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "localByDesign": true,
+  "name": "MLX Gemma 26B",
+  "alias": "mlx-gemma",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://github.com/ml-explore/mlx",
+  "authHint": "Runs locally with an optional API key. Leave the key empty for an unauthenticated server; a supplied key is forwarded as Bearer authentication.",
+  "noAuth": true
+ },
+ "mlx-qwen": {
+  "baseUrl": "http://localhost:11436/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "localByDesign": true,
+  "name": "MLX Qwen 3.8 27B",
+  "alias": "mlx-qwen",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://github.com/ml-explore/mlx",
+  "authHint": "Runs locally with an optional API key. Leave the key empty for an unauthenticated server; a supplied key is forwarded as Bearer authentication.",
+  "noAuth": true
+ },
+ "oobabooga": {
+  "baseUrl": "http://localhost:5000/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "localByDesign": true,
+  "name": "oobabooga",
+  "alias": "ooba",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://github.com/oobabooga/text-generation-webui",
+  "authHint": "Runs locally with an optional API key. Leave the key empty for an unauthenticated server; a supplied key is forwarded as Bearer authentication.",
+  "noAuth": true
+ },
+ "triton": {
+  "baseUrl": "http://localhost:8000/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "localByDesign": true,
+  "name": "NVIDIA Triton",
+  "alias": "triton",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://developer.nvidia.com/triton-inference-server",
+  "authHint": "Runs locally with an optional API key. Leave the key empty for an unauthenticated server; a supplied key is forwarded as Bearer authentication.",
+  "noAuth": true
+ },
+ "xinference": {
+  "baseUrl": "http://localhost:9997/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "localByDesign": true,
+  "name": "XInference",
+  "alias": "xinference",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://inference.readthedocs.io",
+  "authHint": "Runs locally with an optional API key. Leave the key empty for an unauthenticated server; a supplied key is forwarded as Bearer authentication.",
+  "noAuth": true
+ },
+ "river": {
+  "baseUrl": "https://api.river.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "River",
+  "alias": "river",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://river.ai",
+  "passthroughModels": true
+ },
+ "nace": {
+  "baseUrl": "https://console.nace.ai",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Nace Drex",
+  "alias": "nace",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://console.nace.ai",
+  "authHint": "Drex decision models on the System One protocol (noul / choice / score questions, calibrated probabilities). drex-max also accepts a top-level images array; drex-v2.0 is text-only. Paste a console.nace.ai API key (sent as a Bearer token)."
+ },
+ "uc-direct": {
+  "baseUrl": "https://api.uncensored.com/api/v1/chat/completions",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "name": "UC Direct (uncensored.com)",
+  "alias": "ucd",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://uncensored.com",
+  "authHint": "Use an uncensored.com Developer API key. Unofficial automation may violate service terms and risk an account ban."
+ },
+ "synthetic": {
+  "baseUrl": "https://api.synthetic.new/openai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Synthetic",
+  "alias": "synthetic",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://synthetic.new",
+  "passthroughModels": true
+ },
+ "uncloseai": {
+  "baseUrl": "https://hermes.ai.unturf.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "name": "UncloseAI",
+  "alias": "unc",
+  "category": "free",
+  "authType": "none",
+  "website": "https://uncloseai.com",
+  "authHint": "No key is required while the public beta is open; the API accepts any non-empty string as a key for identification. Paste your uncloseai.com key if you have one."
+ },
+ "gptme": {
+  "baseUrl": "https://gpt.me/api/chat",
+  "noAuth": true,
+  "name": "GPT.me (Luna / Terra, keyless)",
+  "alias": "gptme",
+  "category": "free",
+  "authType": "none",
+  "website": "https://gpt.me",
+  "authHint": "No key required: gpt.me serves a keyless free lane. A locked model (gpt-6-sol) needs a subscription upstream."
+ },
+ "venice-free": {
+  "baseUrl": "https://outerface.venice.ai/api/inference/chat",
+  "noAuth": true,
+  "name": "Venice AI (Keyless Webchat)",
+  "alias": "venice-free",
+  "category": "free",
+  "authType": "none",
+  "website": "https://venice.ai",
+  "authHint": "No key required: the lane mints an anonymous client-attestation token. It is off unless VENICE_FREE_ENABLED=true."
+ },
+ "supertoken": {
+  "baseUrl": "https://std.ai.id/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "SuperToken",
+  "alias": "supertoken",
+  "category": "sponsorship",
+  "authType": "apikey",
+  "website": "https://std.ai.id",
+  "authHint": "Paste the API key from your std.ai.id dashboard.",
+  "passthroughModels": true
+ },
+ "friendliai": {
+  "baseUrl": "https://api.friendli.ai/serverless/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "FriendliAI",
+  "alias": "friendli",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://friendli.ai",
+  "authHint": "Paste your FriendliAI serverless token (flp_...) from friendli.ai. Free tier for serverless inference — no credit card required."
+ },
+ "databricks": {
+  "baseUrl": "https://adb-0000000000000000.0.azuredatabricks.net/serving-endpoints/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Databricks",
+  "alias": "databricks",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.databricks.com",
+  "authHint": "Paste a Databricks workspace token and set the connection Base URL to your workspace serving-endpoints host, e.g. https://adb-1234567890123456.7.azuredatabricks.net/serving-endpoints."
+ },
+ "snowflake": {
+  "baseUrl": "https://{account}.snowflakecomputing.com/api/v2/cortex/inference:complete",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Snowflake Cortex",
+  "alias": "snowflake",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.snowflake.com",
+  "authHint": "Paste a Snowflake programmatic access token (pat/...) or a keypair JWT, and set the connection Base URL to your account host, e.g. https://acme-org.snowflakecomputing.com."
+ },
+ "charm-hyper": {
+  "baseUrl": "https://hyper.charm.land/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Charm Hyper",
+  "alias": "charm-hyper",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://hyper.charm.land",
+  "authHint": "Paste your Charm Hyper API key as a Bearer token. 100 free monthly Hypercredits on signup.",
+  "passthroughModels": true
+ },
+ "token-kiosk": {
+  "baseUrl": "https://agent-router.gaib.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Token Kiosk",
+  "alias": "tk",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://agent-router.gaib.ai",
+  "authHint": "Use your Token Kiosk API key in Authorization: Bearer <key>. Fully OpenAI-compatible gateway. API base URL: https://agent-router.gaib.ai/v1."
+ },
+ "tokenmarket": {
+  "baseUrl": "https://api.tokensmarket.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Token Market",
+  "alias": "tokenmarket",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.tokensmarket.ai",
+  "authHint": "Create an API key in the Token Market console, then paste it here as a Bearer token.",
+  "passthroughModels": true
+ },
+ "tokenreply": {
+  "baseUrl": "https://api.tokenreply.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "TokenReply",
+  "alias": "tokenreply",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.tokenreply.com",
+  "authHint": "Paste your TokenReply API key as a Bearer token.",
+  "passthroughModels": true
+ },
+ "unifically": {
+  "baseUrl": "https://api.unifically.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Unifically",
+  "alias": "unifically",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://unifically.com",
+  "authHint": "Paste your Unifically API key as a Bearer token.",
+  "passthroughModels": true
+ },
+ "gitlawb-gmi": {
+  "baseUrl": "https://opengateway.gitlawb.com/v1/gmi-cloud/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "User-Agent": "OpenClaude/1.0 (linux; x86_64)",
+   "X-Title": "OpenClaude CLI",
+   "HTTP-Referer": "https://github.com/Gitlawb/openclaude"
+  },
+  "name": "Gitlawb Opengateway (GMI Cloud)",
+  "alias": "glb-gmi",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://opengateway.gitlawb.com",
+  "authHint": "Use your Gitlawb Opengateway API key in Authorization: Bearer <key>. The free Nemotron promo ended 2026-06 — the GMI Cloud route is now pay-as-you-go credit only.",
+  "passthroughModels": true
+ },
+ "cheaperinference": {
+  "baseUrl": "https://api.cheaperinference.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Cheaper Inference",
+  "alias": "cinf",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://cheaperinference.com",
+  "authHint": "Paste your Cheaper Inference API key from cheaperinference.com as a Bearer token."
+ },
+ "zcode": {
+  "baseUrl": "https://zcode.z.ai/api/v1/zcode-plan/anthropic/v1/messages",
+  "name": "ZCode (Z.ai)",
+  "alias": "zcode",
+  "category": "oauth",
+  "website": "https://zcode.z.ai",
+  "authHint": "Quota tracking needs the ZCode OAuth (device-code) login. A pasted API key cannot read the plan balance. Reconnect via Sign in with ZCode."
+ },
+ "kimchi": {
+  "baseUrl": "https://llm.kimchi.dev/openai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "User-Agent": "kimchi/0.1.50"
+  },
+  "name": "Kimchi",
+  "alias": "kimchi",
+  "category": "freetier",
+  "website": "https://kimchi.dev"
+ },
+ "ideogram": {
+  "baseUrl": "https://api.ideogram.ai",
+  "authHeader": "Api-Key",
+  "authScheme": "raw",
+  "name": "Ideogram",
+  "alias": "ideo",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://ideogram.ai",
+  "authHint": "Get API key at ideogram.ai/docs/api"
+ },
+ "leonardo": {
+  "baseUrl": "https://cloud.leonardo.ai/api/rest/v1",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Leonardo AI",
+  "alias": "leo",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://leonardo.ai",
+  "authHint": "Get API key at leonardo.ai/developer"
+ },
+ "iflow": {
+  "baseUrl": "https://apis.iflow.cn/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "hidden": true,
+  "thinkingFormat": "openai",
+  "name": "iFlow AI",
+  "alias": "if",
+  "category": "oauth",
+  "website": "https://iflow.cn"
+ },
+ "alitp-intl": {
+  "baseUrl": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "preserveCacheControl": true,
+  "name": "Alibaba Token Plan",
+  "alias": "alitp-intl",
+  "category": "apikey",
+  "website": "https://www.alibabacloud.com/campaign/ai-landing-page-token"
+ },
+ "fish-audio": {
+  "baseUrl": "https://api.fish.audio/v1/tts",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Fish Audio",
+  "alias": "fish",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://fish.audio"
+ },
+ "nebius": {
+  "baseUrl": "https://api.studio.nebius.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Nebius AI",
+  "alias": "nebius",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://nebius.com"
+ },
+ "nous": {
+  "baseUrl": "https://inference-api.nousresearch.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Nous Research",
+  "alias": "nous",
+  "category": "freetier",
+  "authType": "oauth",
+  "website": "https://nousresearch.com",
+  "passthroughModels": true
+ },
+ "minimax": {
+  "baseUrl": "https://api.minimax.io/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Minimax Coding",
+  "alias": "minimax",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.minimaxi.com"
+ },
+ "moonshot": {
+  "baseUrl": "https://api.moonshot.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Kimi",
+  "alias": "moonshot",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://platform.kimi.ai",
+  "authHint": "Use a Moonshot API platform key, not a Kimi Code subscription credential."
+ },
+ "replicate": {
+  "baseUrl": "https://api.replicate.com/v1",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Replicate",
+  "alias": "replicate",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://replicate.com",
+  "authHint": "Use a Replicate API token. The Chat Completions lane is supported; Replicate video is not implemented."
+ },
+ "kimi": {
+  "baseUrl": "https://api.kimi.com/coding/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Kimi",
+  "alias": "kimi",
+  "category": "oauth",
+  "website": "https://kimi.moonshot.cn"
+ },
+ "clinepass": {
+  "baseUrl": "https://api.cline.bot/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "ClinePass",
+  "alias": "clinepass",
+  "category": "oauth",
+  "website": "https://cline.bot"
+ },
+ "perplexity-agent": {
+  "baseUrl": "https://api.perplexity.ai/v1/responses",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "format": "openai-responses",
+  "staticHeaders": {
+   "X-Pplx-Integration": "9routerx"
+  },
+  "name": "Perplexity Agent",
+  "alias": "pa",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.perplexity.ai"
+ },
+ "command-code": {
+  "baseUrl": "https://api.commandcode.ai",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Command Code",
+  "alias": "cmd",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://commandcode.ai/",
+  "authHint": "Create or copy an API key from Command Code, then paste it here as a Bearer token."
+ },
+ "commandcode-go": {
+  "baseUrl": "https://api.commandcode.ai/v1/generate",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "User-Agent": "cli",
+   "x-command-code-version": "1.96.2",
+   "x-cli-environment": "production"
+  },
+  "name": "Command Code Go",
+  "alias": "cmc-go",
+  "category": "oauth",
+  "authType": "oauth",
+  "website": "https://commandcode.ai"
+ },
+ "commandcode-goat": {
+  "baseUrl": "https://api.commandcode.ai/provider/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Command Code (Provider API)",
+  "alias": "cmc-goat",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://commandcode.ai/docs/provider",
+  "authHint": "Use a Command Code API key from Studio. Claude models answer /messages only; other models answer /chat/completions."
+ },
+ "commandcode": {
+  "baseUrl": "https://api.commandcode.ai/alpha/generate",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "User-Agent": "cli",
+   "x-cli-environment": "production",
+   "x-cli-surface": "cli",
+   "x-taste-learning": "false"
+  },
+  "name": "Command Code",
+  "alias": "cmc",
+  "category": "apikey",
+  "website": "https://commandcode.ai"
+ },
+ "ollama-local": {
+  "baseUrl": "http://localhost:11434/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "localByDesign": true,
+  "name": "Ollama Local",
+  "alias": "ollama-local",
+  "category": "apikey",
+  "website": "https://ollama.com"
+ },
+ "minimax-cn": {
+  "baseUrl": "https://api.minimaxi.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Minimax (China)",
+  "alias": "minimax-cn",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.minimaxi.com"
+ },
+ "minimax-code": {
+  "baseUrl": "https://agent.minimax.cn/mavis/api/v1/llm/v1/messages",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "format": "claude",
+  "staticHeaders": {
+   "User-Agent": "MiniMaxAgent",
+   "X-Mavis-Agent-Id": "main",
+   "anthropic-version": "2023-06-01"
+  },
+  "thinkingFormat": "claude-adaptive",
+  "name": "MiniMax Code",
+  "alias": "mmc",
+  "category": "oauth",
+  "authType": "oauth",
+  "website": "https://agent.minimax.cn"
+ },
+ "minimax-code-global": {
+  "baseUrl": "https://agent.minimax.io/mavis/api/v1/llm/v1/messages",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "format": "claude",
+  "staticHeaders": {
+   "User-Agent": "MiniMaxAgent",
+   "X-Mavis-Agent-Id": "main",
+   "anthropic-version": "2023-06-01"
+  },
+  "thinkingFormat": "claude-adaptive",
+  "name": "MiniMax Code (Global)",
+  "alias": "mmg",
+  "category": "oauth",
+  "authType": "oauth",
+  "website": "https://agent.minimax.io"
+ },
+ "kimi-coding": {
+  "baseUrl": "https://api.kimi.com/coding/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "kimi-coding",
+  "alias": "kimi-coding",
+  "category": "oauth"
+ },
+ "claude": {
+  "baseUrl": "https://api.anthropic.com/v1/messages",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "staticHeaders": {
+   "anthropic-version": "2023-06-01",
+   "Anthropic-Beta": "claude-code-20250219,oauth-2025-04-20,interleaved-thinking-2025-05-14,context-management-2025-06-27,prompt-caching-scope-2026-01-05,advanced-tool-use-2025-11-20,effort-2025-11-24,structured-outputs-2025-12-15,fast-mode-2026-02-01,redact-thinking-2026-02-12,token-efficient-tools-2026-03-28,extended-cache-ttl-2025-04-11,thinking-display-updates-2026-08-18,inline-tools-2026-09-15,context-1m-2025-08-07,web-search-2025-03-05,tool-search-tool-2025-10-19,task-budgets-2026-03-13,cache-keepalive-2026-09-03,thinking-resumption-2026-07-17,thinking-token-count-2026-05-13,afk-mode-2026-01-31,advisor-tool-2026-03-01,cache-diagnosis-2026-04-07,files-api-2025-04-14,environments-2025-11-01,tool-provenance-2026-10-26,per-turn-control-2026-07-01,mid-conversation-tool-changes-2026-07-01,server-side-fallback-2026-06-01,program-use-case-ids-2026-09-17,server-side-fallback-2026-07-01,fallback-credit-2026-06-01,auto-mode-classifier-2026-07-16,claude-code-side-query-2026-09-29,dangerous-tool-use-2026-09-03,thinking-binding-controls-2026-08-01,message-threads-2026-08-12,mid-conversation-system-clear-at-2026-08-21",
+   "Anthropic-Dangerous-Direct-Browser-Access": "true",
+   "User-Agent": "claude-cli/2.1.337 (external, sdk-cli)",
+   "X-App": "cli",
+   "X-Stainless-Helper-Method": "stream",
+   "X-Stainless-Retry-Count": "0"
+  },
+  "name": "Claude Code",
+  "alias": "cc",
+  "category": "oauth",
+  "website": "https://claude.ai"
+ },
+ "codex": {
+  "baseUrl": "https://chatgpt.com/backend-api/codex/responses",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "originator": "codex_cli_rs"
+  },
+  "name": "OpenAI Codex",
+  "alias": "cx",
+  "category": "oauth",
+  "website": "https://chatgpt.com/codex"
+ },
+ "chatgpt": {
+  "baseUrl": "https://api.openai.com/v1/responses",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "format": "openai-responses",
+  "name": "ChatGPT",
+  "alias": "cgpt",
+  "category": "oauth",
+  "website": "https://chatgpt.com",
+  "passthroughModels": true
+ },
+ "grok-cli": {
+  "baseUrl": "https://cli-chat-proxy.grok.com/v1/responses",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Grok CLI (Grok Build)",
+  "alias": "gcli",
+  "category": "oauth",
+  "website": "https://x.ai"
+ },
+ "kiro": {
+  "baseUrl": "https://q.us-east-1.amazonaws.com/generateAssistantResponse",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "thinkingFormat": "kiro",
+  "name": "Kiro AI",
+  "alias": "kr",
+  "category": "free",
+  "website": "https://kiro.dev"
+ },
+ "amazon-q": {
+  "baseUrl": "https://q.us-east-1.amazonaws.com/generateAssistantResponse",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Amazon Q",
+  "alias": "aq",
+  "category": "oauth",
+  "website": "https://aws.amazon.com/q/developer/",
+  "authHint": "Uses the same AWS Builder ID or imported refresh-token flow as Kiro, but keeps Amazon Q connections separate. Choose the AWS region and sign in with Builder ID (or an IAM Identity Center start URL)."
+ },
+ "bedrock": {
+  "baseUrl": "https://bedrock-runtime.{region}.amazonaws.com",
+  "format": "claude",
+  "upstreamIsAnthropic": true,
+  "name": "AWS Bedrock",
+  "alias": "br",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://aws.amazon.com/bedrock/",
+  "passthroughModels": true
+ },
+ "bedrock-xai": {
+  "baseUrl": "https://bedrock-runtime.{region}.amazonaws.com",
+  "name": "AWS Bedrock (xAI)",
+  "alias": "brx",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://aws.amazon.com/bedrock/",
+  "passthroughModels": true
+ },
+ "elevenlabs": {
+  "baseUrl": "https://api.elevenlabs.io",
+  "authHeader": "xi-api-key",
+  "authScheme": "raw",
+  "name": "ElevenLabs",
+  "alias": "el",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://elevenlabs.io"
+ },
+ "deepgram": {
+  "baseUrl": "https://api.deepgram.com",
+  "authHeader": "token",
+  "authScheme": "raw",
+  "name": "Deepgram",
+  "alias": "dg",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://deepgram.com"
+ },
+ "assemblyai": {
+  "baseUrl": "https://api.assemblyai.com",
+  "authHeader": "Authorization",
+  "authScheme": "raw",
+  "name": "AssemblyAI",
+  "alias": "aai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://assemblyai.com"
+ },
+ "stability-ai": {
+  "baseUrl": "https://api.stability.ai",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Stability AI",
+  "alias": "stability",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://stability.ai"
+ },
+ "black-forest-labs": {
+  "baseUrl": "https://api.bfl.ai",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Black Forest Labs",
+  "alias": "bfl",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://blackforestlabs.ai"
+ },
+ "fal-ai": {
+  "baseUrl": "https://queue.fal.run",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Fal.ai",
+  "alias": "fal",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://fal.ai"
+ },
+ "recraft": {
+  "baseUrl": "https://external.api.recraft.ai",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "defaultApiKey": "public",
+  "name": "Recraft",
+  "alias": "recraft",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://recraft.ai"
+ },
+ "azure": {
+  "authHeader": "api-key",
+  "authScheme": "raw",
+  "name": "Azure OpenAI",
+  "alias": "azure",
+  "category": "apikey",
+  "website": "https://azure.microsoft.com/en-us/products/ai-services/openai-service"
+ },
+ "jina-reader": {
+  "baseUrl": "https://r.jina.ai",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Jina Reader",
+  "alias": "jina-reader",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://jina.ai/reader"
+ },
+ "firecrawl": {
+  "baseUrl": "https://api.firecrawl.dev/v2",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Firecrawl",
+  "alias": "firecrawl",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://firecrawl.dev"
+ },
+ "freebuff": {
+  "baseUrl": "https://www.codebuff.com/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "User-Agent": "ai-sdk/openai-compatible/1.0/codebuff"
+  },
+  "name": "Freebuff",
+  "alias": "fb",
+  "category": "oauth"
+ },
+ "aws-polly": {
+  "baseUrl": "https://polly.us-east-1.amazonaws.com/v1/speech",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "AWS Polly",
+  "alias": "polly",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://aws.amazon.com/polly/"
+ },
+ "brave-search": {
+  "baseUrl": "https://api.search.brave.com/res/v1/web/search",
+  "authHeader": "X-Subscription-Token",
+  "authScheme": "raw",
+  "name": "Brave Search",
+  "alias": "brave",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://brave.com/search/api"
+ },
+ "cartesia": {
+  "baseUrl": "https://api.cartesia.ai/tts/bytes",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "hidden": true,
+  "name": "Cartesia",
+  "alias": "cartesia",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://cartesia.ai"
+ },
+ "exa": {
+  "baseUrl": "https://api.exa.ai/search",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "name": "Exa",
+  "alias": "exa",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://exa.ai"
+ },
+ "huggingface": {
+  "baseUrl": "https://router.huggingface.co",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "HuggingFace",
+  "alias": "hf",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://huggingface.co"
+ },
+ "inworld": {
+  "baseUrl": "https://api.inworld.ai/tts/v1/voice",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Inworld TTS",
+  "alias": "inworld",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://inworld.ai"
+ },
+ "jina-ai": {
+  "baseUrl": "https://api.jina.ai/v1/embeddings",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Jina AI",
+  "alias": "jina",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://jina.ai"
+ },
+ "keenable": {
+  "baseUrl": "https://api.keenable.ai",
+  "authHeader": "X-API-Key",
+  "authScheme": "raw",
+  "staticHeaders": {
+   "X-Keenable-Title": "9RouterX"
+  },
+  "name": "Keenable",
+  "alias": "keenable",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://keenable.ai",
+  "authHint": "Optional API key lifts Keenable public rate limits; the title header is always sent."
+ },
+ "linkup": {
+  "baseUrl": "https://api.linkup.so/v1/search",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Linkup",
+  "alias": "linkup",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://linkup.so"
+ },
+ "perplexity-web": {
+  "baseUrl": "https://www.perplexity.ai/rest/sse/perplexity_ask",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "hidden": true,
+  "name": "Perplexity Web (Pro/Max)",
+  "alias": "pw",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://www.perplexity.ai",
+  "authHint": "Paste your __Secure-next-auth.session-token cookie value from perplexity.ai"
+ },
+ "playht": {
+  "baseUrl": "https://api.play.ht/api/v2/tts/stream",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "hidden": true,
+  "name": "PlayHT",
+  "alias": "playht",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://play.ht"
+ },
+ "tinyfish": {
+  "baseUrl": "https://api.tinyfish.ai",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "name": "TinyFish",
+  "alias": "tinyfish",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.tinyfish.ai/"
+ },
+ "runwayml": {
+  "baseUrl": "https://api.dev.runwayml.com/v1",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Runway ML",
+  "alias": "runway",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://runwayml.com"
+ },
+ "searchapi": {
+  "baseUrl": "https://www.searchapi.io/api/v1/search",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "SearchAPI",
+  "alias": "searchapi",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.searchapi.io"
+ },
+ "serper": {
+  "baseUrl": "https://google.serper.dev",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "name": "Serper",
+  "alias": "serper",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://serper.dev"
+ },
+ "tavily": {
+  "baseUrl": "https://api.tavily.com/search",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Tavily",
+  "alias": "tavily",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://tavily.com"
+ },
+ "desearch": {
+  "baseUrl": "https://api.desearch.ai/web",
+  "authHeader": "authorization",
+  "authScheme": "raw",
+  "name": "Desearch",
+  "alias": "desearch",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://desearch.ai"
+ },
+ "xquik": {
+  "baseUrl": "https://xquik.com/api/v1/x/tweets/search",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "name": "Xquik",
+  "alias": "xquik",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://docs.xquik.com/api-reference/x/search-tweets"
+ },
+ "ollama-search": {
+  "baseUrl": "https://ollama.com/api/web_search",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Ollama Search",
+  "alias": "ollama-search",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://ollama.com"
+ },
+ "zai-search": {
+  "baseUrl": "https://api.z.ai/api/mcp/web_search",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Z.ai Web Search",
+  "alias": "zai-search",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://z.ai"
+ },
+ "voyage-ai": {
+  "baseUrl": "https://api.voyageai.com/v1/embeddings",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Voyage AI",
+  "alias": "voyage",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.voyageai.com"
+ },
+ "youcom": {
+  "baseUrl": "https://ydc-index.io/v1/search",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "name": "You.com Search",
+  "alias": "youcom",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://you.com"
+ },
+ "qoder": {
+  "baseUrl": "https://api3.qoder.sh/algo/api/v2/service/pro/sse/agent_chat_generation",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Qoder",
+  "alias": "qd",
+  "category": "oauth",
+  "website": "https://qoder.com",
+  "authHint": "Personal Access Token (pt-...) từ https://qoder.com/account/integrations"
+ },
+ "qoder-cn": {
+  "baseUrl": "https://gateway.qoder.com.cn/algo/api/v2/service/pro/sse/agent_chat_generation",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Qoder CN",
+  "alias": "qdcn",
+  "category": "oauth",
+  "website": "https://qoder.com.cn",
+  "authHint": "Personal Access Token (pt-...) from https://qoder.com.cn/account/integrations"
+ },
+ "qoder-team": {
+  "baseUrl": "https://gateway.qoder.com.cn/algo/api/v2/service/pro/sse/agent_chat_generation",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Qoder Teams",
+  "alias": "qdteam",
+  "category": "oauth",
+  "website": "https://qoder.com.cn",
+  "authHint": "Personal Access Token (pt-...) from https://qoder.com.cn/account/integrations"
+ },
+ "grok-web": {
+  "baseUrl": "https://grok.com/rest/app-chat/conversations/new",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Grok Web (Subscription)",
+  "alias": "gw",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://grok.com",
+  "authHint": "Paste your sso= cookie value from grok.com"
+ },
+ "copilot-web": {
+  "baseUrl": "https://copilot.microsoft.com/c/api/chat/completions",
+  "authHeader": "Cookie",
+  "authScheme": "raw",
+  "name": "Microsoft Copilot Web",
+  "alias": "cpw",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://copilot.microsoft.com",
+  "authHint": "Paste the full Cookie header from copilot.microsoft.com (DevTools → Network → a chat request → Cookie), or at least _U=... — the value is sent verbatim as the Cookie header."
+ },
+ "yuanbao-web": {
+  "baseUrl": "https://yuanbao.tencent.com/api/chat/completions",
+  "authHeader": "Cookie",
+  "authScheme": "raw",
+  "name": "Tencent Yuanbao (Free)",
+  "alias": "ybw",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://yuanbao.tencent.com",
+  "authHint": "Paste the full Cookie header from yuanbao.tencent.com (DevTools → Network → a chat request → Cookie) — it must include hy_user and hy_token; the value is sent verbatim as the Cookie header."
+ },
+ "zai-web": {
+  "baseUrl": "https://chat.z.ai/openai/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Z.ai Web",
+  "alias": "zw",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://chat.z.ai",
+  "authHint": "Paste the \"token\" value from chat.z.ai — DevTools → Application → Local Storage → token — it is sent as the Bearer credential."
+ },
+ "notion-web": {
+  "baseUrl": "https://www.notion.so/api/v3/chat/completions",
+  "authHeader": "Cookie",
+  "authScheme": "raw",
+  "name": "Notion AI Web (Unofficial/Experimental)",
+  "alias": "nw",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://www.notion.so",
+  "authHint": "Unofficial/experimental — may violate Notion's terms and risk an account ban. Paste the full Cookie header from notion.so (DevTools → Network → a request → Cookie); it must include token_v2 — the value is sent verbatim as the Cookie header."
+ },
+ "ovh": {
+  "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "name": "OVH AI Endpoints (Free tier)",
+  "alias": "ovh",
+  "category": "free",
+  "authType": "optional",
+  "website": "https://endpoints.kepler.ai.cloud.ovh.net"
+ },
+ "aihorde": {
+  "baseUrl": "https://oai.aihorde.net/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "defaultApiKey": "0000000000",
+  "authOptional": true,
+  "name": "AI Horde",
+  "alias": "horde",
+  "category": "free",
+  "authType": "none",
+  "website": "https://aihorde.net",
+  "authHint": "No API key required — uses AI Horde's documented anonymous key. Adding a free aihorde.net key is optional and only buys higher queue priority (kudos).",
+  "passthroughModels": true
+ },
+ "arena-ai": {
+  "baseUrl": "https://arena.ai/nextjs-api/stream/create-evaluation",
+  "authHeader": "Cookie",
+  "authScheme": "raw",
+  "name": "Arena AI",
+  "alias": "arena",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://arena.ai",
+  "authHint": "Paste your arena.ai user token or evaluation_session cookie — a bare token is sent as the evaluation_session/agentic_session cookie pair plus a Bearer header, a full Cookie header rides verbatim."
+ },
+ "uc-web": {
+  "baseUrl": "https://internal.chatuncensored.ai",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "UC Web (uncensored.com)",
+  "alias": "uc",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://uncensored.com",
+  "authHint": "uc-web is a historical-compatibility id — this provider is uncensored.com (UC), not a product named \"UC\" elsewhere. Paste your uncensored.com credential — the durable Clerk token or the full Cookie header; the media executor mints a short-lived session from __client on every request."
+ },
+ "veoaifree-web": {
+  "baseUrl": "https://veoaifree.com",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "noAuth": true,
+  "name": "Veo AI Free",
+  "alias": "veo-free",
+  "category": "free",
+  "authType": "none",
+  "website": "https://veoaifree.com"
+ },
+ "chatgpt-web": {
+  "baseUrl": "https://chatgpt.com/backend-api/conversation",
+  "authHeader": "Authorization",
+  "authScheme": "bearer"
+ },
+ "sdwebui": {
+  "baseUrl": "http://localhost:7860/sdapi/v1/txt2img",
+  "noAuth": true,
+  "name": "SD WebUI",
+  "alias": "sdwebui",
+  "category": "apikey",
+  "website": "https://github.com/AUTOMATIC1111/stable-diffusion-webui"
+ },
+ "searxng": {
+  "baseUrl": "http://localhost:4000/search",
+  "noAuth": true,
+  "name": "SearXNG",
+  "alias": "searxng",
+  "category": "freetier",
+  "authType": "none",
+  "website": "https://docs.searxng.org"
+ },
+ "comfyui": {
+  "baseUrl": "http://localhost:8188",
+  "noAuth": true,
+  "name": "ComfyUI",
+  "alias": "comfyui",
+  "category": "apikey",
+  "website": "https://github.com/comfyanonymous/ComfyUI"
+ },
+ "tortoise": {
+  "baseUrl": "http://localhost:5000/api/tts",
+  "noAuth": true,
+  "hidden": true,
+  "name": "Tortoise TTS",
+  "alias": "tortoise",
+  "category": "freetier",
+  "authType": "none",
+  "website": "https://github.com/neonbjb/tortoise-tts"
+ },
+ "coqui": {
+  "baseUrl": "http://localhost:5002/api/tts",
+  "noAuth": true,
+  "hidden": true,
+  "name": "Coqui TTS",
+  "alias": "coqui",
+  "category": "freetier",
+  "authType": "none",
+  "website": "https://github.com/coqui-ai/TTS"
+ },
+ "edge-tts": {
+  "noAuth": true,
+  "name": "Edge TTS",
+  "alias": "edge-tts",
+  "category": "freetier",
+  "authType": "none"
+ },
+ "google-tts": {
+  "noAuth": true,
+  "name": "Google TTS",
+  "alias": "google-tts",
+  "category": "freetier",
+  "authType": "none"
+ },
+ "local-device": {
+  "noAuth": true,
+  "name": "Local Device",
+  "alias": "local-device",
+  "category": "freetier",
+  "authType": "none"
+ },
+ "topaz": {
+  "baseUrl": "https://api.topaz.sh",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Topaz",
+  "alias": "topaz",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://topazlabs.com"
+ },
+ "cursor": {
+  "baseUrl": "https://api2.cursor.sh",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Cursor IDE",
+  "alias": "cu",
+  "category": "oauth",
+  "website": "https://cursor.com"
+ },
+ "gemini-cli": {
+  "baseUrl": "https://cloudcode-pa.googleapis.com/v1internal",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "format": "gemini-native",
+  "name": "Gemini CLI",
+  "alias": "gc",
+  "category": "free",
+  "website": "https://github.com/google-gemini/gemini-cli"
+ },
+ "google-pse": {
+  "baseUrl": "https://www.googleapis.com/customsearch/v1",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Google PSE",
+  "alias": "gpse",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://programmablesearchengine.google.com"
+ },
+ "alims-intl": {
+  "baseUrl": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "preserveCacheControl": true,
+  "name": "Alibaba Studio",
+  "alias": "alims-intl",
+  "category": "apikey",
+  "website": "https://modelstudio.console.alibabacloud.com"
+ },
+ "api-airforce": {
+  "baseUrl": "https://api.airforce/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "HTTP-Referer": "https://endpoint-proxy.local",
+   "X-Title": "Endpoint Proxy"
+  },
+  "name": "API.airforce",
+  "alias": "af",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://api.airforce"
+ },
+ "baidu": {
+  "baseUrl": "https://qianfan.baidubce.com/v2/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Baidu Qianfan",
+  "alias": "qianfan",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://cloud.baidu.com/product/qianfan.html"
+ },
+ "freepi": {
+  "baseUrl": "https://api.freepi.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "FreePI",
+  "alias": "fp",
+  "category": "oauth",
+  "authType": "oauth",
+  "website": "https://freepi.ai"
+ },
+ "devin-cli": {
+  "baseUrl": "acp://stdio",
+  "noAuth": true,
+  "name": "Devin CLI (ACP)",
+  "alias": "dv",
+  "category": "free",
+  "authType": "none",
+  "website": "https://devin.ai",
+  "authHint": "Runs the local `devin` CLI in ACP mode. Sign in with the Devin CLI first; set DEVIN_CLI_PATH if the binary is not on PATH. No gateway key is used.",
+  "passthroughModels": true
+ },
+ "agy-acp": {
+  "baseUrl": "acp://stdio",
+  "noAuth": true,
+  "name": "Antigravity CLI (ACP)",
+  "alias": "agcpy",
+  "category": "free",
+  "authType": "none",
+  "website": "https://antigravity.google",
+  "authHint": "Runs the local `agy` CLI in ACP mode. Sign in with the Antigravity CLI first; set AGY_CLI_PATH if the binary is not on PATH. No gateway key is used.",
+  "passthroughModels": true
+ },
+ "opencode-acp": {
+  "baseUrl": "acp://stdio",
+  "noAuth": true,
+  "name": "OpenCode CLI (ACP)",
+  "alias": "ocacp",
+  "category": "free",
+  "authType": "none",
+  "website": "https://opencode.ai",
+  "authHint": "Runs the local `opencode` CLI in ACP mode. Configure providers with `opencode auth login` first; set OPENCODE_CLI_PATH if the binary is not on PATH. No gateway key is used.",
+  "passthroughModels": true
+ },
+ "daoxe": {
+  "baseUrl": "https://api.daoxe.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "DaoXE",
+  "alias": "dx",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://daoxe.com"
+ },
+ "x5lab": {
+  "baseUrl": "https://api.x5lab.dev/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "x5lab",
+  "alias": "x5lab",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://x5lab.dev"
+ },
+ "maxai": {
+  "baseUrl": "https://api.maxai.me/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "MaxAI",
+  "alias": "maxai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://maxai.me"
+ },
+ "chat-oripe": {
+  "baseUrl": "https://api.oriper.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Chat Oripe",
+  "alias": "chat-oripe",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://oriper.com"
+ },
+ "meta-llama": {
+  "baseUrl": "https://api.llama.com/compat/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Meta Llama API",
+  "alias": "meta-llama",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://llama.com"
+ },
+ "inner-ai": {
+  "baseUrl": "https://chatapi.innerai.com/chat",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Inner.ai",
+  "alias": "in-ai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://innerai.com",
+  "hidden": true
+ },
+ "twinmind": {
+  "baseUrl": "https://api2.twinmind.com/api/v3",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "TwinMind",
+  "alias": "tm",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://twinmind.com",
+  "hidden": true
+ },
+ "promptql": {
+  "baseUrl": "https://data.prompt.ql.app/promptql/playground-v2-hge/v1/graphql",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "PromptQL",
+  "alias": "pql",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://prompt.ql.app",
+  "hidden": true
+ },
+ "deepai": {
+  "baseUrl": "https://api.deepai.org",
+  "authHeader": "api-key",
+  "authScheme": "raw",
+  "name": "DeepAI",
+  "alias": "deepai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://deepai.org"
+ },
+ "deeprelay": {
+  "baseUrl": "https://api.deeprelay.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "DeepRelay",
+  "alias": "dr",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://deeprelay.ai"
+ },
+ "opendesign-go": {
+  "baseUrl": "https://amr-link.open-design.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "OpenDesign Go",
+  "alias": "odg",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://go.open-design.ai"
+ },
+ "autoclaw": {
+  "baseUrl": "https://autoglm-api.autoglm.ai",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "format": "openai",
+  "name": "Autoclaw",
+  "alias": "au",
+  "category": "oauth",
+  "authType": "oauth",
+  "website": "https://autoclaw.z.ai"
+ },
+ "qwencloud": {
+  "baseUrl": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "preserveCacheControl": true,
+  "name": "QwenCloud",
+  "alias": "qc",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.qwencloud.com"
+ },
+ "rime": {
+  "baseUrl": "https://coda.api.rime.ai/v1",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Rime",
+  "alias": "rime",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://rime.ai"
+ },
+ "speechflow": {
+  "baseUrl": "https://api.speechflow.io/asr/file/v1",
+  "authHeader": "X-API-Key",
+  "authScheme": "raw",
+  "name": "Speechflow",
+  "alias": "speechflow",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://speechflow.io"
+ },
+ "typecast": {
+  "baseUrl": "https://api.typecast.ai/v1",
+  "authHeader": "X-API-KEY",
+  "authScheme": "raw",
+  "name": "Typecast",
+  "alias": "typecast",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://typecast.ai"
+ },
+ "freetts": {
+  "baseUrl": "https://freetts.org/api/v1",
+  "authHeader": "x-api-key",
+  "authScheme": "raw",
+  "name": "FreeTTS",
+  "alias": "freetts",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://freetts.org"
+ },
+ "roboflow": {
+  "baseUrl": "https://serverless.roboflow.com/clip",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Roboflow",
+  "alias": "roboflow",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://roboflow.com"
+ },
+ "gizmo": {
+  "baseUrl": "https://api.gizmoplatforms.com/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Gizmo",
+  "alias": "gizmo",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://gizmoplatforms.com"
+ },
+ "nabh": {
+  "baseUrl": "https://api.nabh.cloud/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Nabh",
+  "alias": "nabh",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://nabh.cloud"
+ },
+ "nutrient": {
+  "baseUrl": "https://api.nutrient.io/ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Nutrient",
+  "alias": "nutrient",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://nutrient.io"
+ },
+ "experiential": {
+  "baseUrl": "https://api.experientiallabs.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Experiential Labs",
+  "alias": "experiential",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://experientiallabs.ai"
+ },
+ "septor": {
+  "baseUrl": "https://api.septorlabs.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Septor",
+  "alias": "septor",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://septorlabs.com"
+ },
+ "apinex": {
+  "baseUrl": "https://api.apinex.bond/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Apinex",
+  "alias": "apinex",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://apinex.bond"
+ },
+ "blaze": {
+  "baseUrl": "https://api.blazeapi.org/paid/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Blaze",
+  "alias": "blaze",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://blazeapi.org"
+ },
+ "plugsky": {
+  "baseUrl": "https://plugsky.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Plugsky",
+  "alias": "plugsky",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://plugsky.com"
+ },
+ "serpsearch": {
+  "baseUrl": "https://api.serpsearch.com/api/v1/search",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "SerpSearch",
+  "alias": "serp",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://serpsearch.com"
+ },
+ "outcrawl": {
+  "baseUrl": "https://api.outcrawl.ai/v1/search",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Outcrawl",
+  "alias": "ocrawl",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://outcrawl.ai"
+ },
+ "varosity": {
+  "baseUrl": "https://varosity.ai/api",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Varosity",
+  "alias": "varosity",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://varosity.ai"
+ },
+ "apify": {
+  "baseUrl": "https://api.apify.com",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Apify",
+  "alias": "apify",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://apify.com"
+ },
+ "speechify": {
+  "baseUrl": "https://api.speechify.ai/v1",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Speechify",
+  "alias": "speechify",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://speechify.com"
+ },
+ "sail": {
+  "baseUrl": "https://api.sailresearch.com/v1/responses",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Sail",
+  "alias": "sail",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://sailresearch.com",
+  "hidden": true
+ },
+ "jamai": {
+  "baseUrl": "https://api.jamaibase.com/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "JamAI Base",
+  "alias": "jamai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://jamaibase.com",
+  "hidden": true
+ },
+ "blockrun": {
+  "baseUrl": "https://api.blockrun.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "BlockRun",
+  "alias": "blockrun",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://blockrun.ai"
+ },
+ "inferbase": {
+  "baseUrl": "https://api.inferbase.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Inferbase",
+  "alias": "inferbase",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://inferbase.ai"
+ },
+ "kenari": {
+  "baseUrl": "https://kenari.id/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Kenari",
+  "alias": "kenari",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://kenari.id"
+ },
+ "kiosapi": {
+  "baseUrl": "https://api.kiosapi.id/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Kios API",
+  "alias": "kiosapi",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://kiosapi.id"
+ },
+ "llmtr": {
+  "baseUrl": "https://llmtr.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "LLMTR",
+  "alias": "llmtr",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://llmtr.com"
+ },
+ "lucidity": {
+  "baseUrl": "https://composite.lucidity.sh/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Lucidity",
+  "alias": "lucidity",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://lucidity.sh"
+ },
+ "meldport": {
+  "baseUrl": "https://api.meldport.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Meldport",
+  "alias": "meldport",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://meldport.com"
+ },
+ "novai": {
+  "baseUrl": "https://aiapi-pro.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Novai",
+  "alias": "novai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://aiapi-pro.com"
+ },
+ "silvr": {
+  "baseUrl": "https://api.silvrai.net/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Silvr",
+  "alias": "silvr",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://silvrai.net"
+ },
+ "waterfall": {
+  "baseUrl": "https://api.getwaterfall.org/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Waterfall",
+  "alias": "waterfall",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://getwaterfall.org"
+ },
+ "iteracompute": {
+  "baseUrl": "https://api.iteracompute.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "IteraCompute",
+  "alias": "iteracompute",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://iteracompute.com"
+ },
+ "dreamprompting": {
+  "baseUrl": "https://dreamprompting.com/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "DreamPrompting",
+  "alias": "dreamprompting",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://dreamprompting.com"
+ },
+ "simplellm": {
+  "baseUrl": "https://api.simplellm.eu/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "SimpleLLM",
+  "alias": "simplellm",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://simplellm.eu"
+ },
+ "zro": {
+  "baseUrl": "https://zro.moonmath.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Zro",
+  "alias": "zro",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://moonmath.ai"
+ },
+ "clod": {
+  "baseUrl": "https://api.clod.io/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Clod",
+  "alias": "clod",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://clod.io"
+ },
+ "aclide": {
+  "baseUrl": "https://aclide.com/v1/responses",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Aclide",
+  "alias": "aclide",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://aclide.com",
+  "hidden": true
+ },
+ "cheapllm": {
+  "baseUrl": "https://cheapllm.shop/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "CheapLLM",
+  "alias": "cheapllm",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://cheapllm.shop"
+ },
+ "powertokens": {
+  "baseUrl": "https://api.powertokens.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "PowerTokens",
+  "alias": "pt",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://api.powertokens.ai"
+ },
+ "radeon": {
+  "baseUrl": "https://developer.amd.com.cn/radeon/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "AMD Radeon",
+  "alias": "radeon",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://developer.amd.com.cn/radeon/api/v1"
+ },
+ "pollinations-direct": {
+  "baseUrl": "https://gen.pollinations.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Pollinations Direct",
+  "alias": "pd",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://gen.pollinations.ai"
+ },
+ "moondream": {
+  "baseUrl": "https://api.moondream.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Moondream",
+  "alias": "moondream",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://api.moondream.ai"
+ },
+ "puter": {
+  "baseUrl": "https://api.puter.com/drivers/call",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Puter",
+  "alias": "puter",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://puter.com",
+  "hidden": true
+ },
+ "bazaarlink": {
+  "baseUrl": "https://bazaarlink.ai/api/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Bazaarlink",
+  "alias": "bzl",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://bazaarlink.ai"
+ },
+ "bluesminds": {
+  "baseUrl": "https://api.bluesminds.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "hidden": true,
+  "name": "BluesMinds",
+  "alias": "bm",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://bluesminds.com"
+ },
+ "kilo-gateway": {
+  "baseUrl": "https://api.kilo.ai/api/gateway/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "authOptional": true,
+  "name": "Kilo Gateway",
+  "alias": "kgw",
+  "category": "freetier",
+  "authType": "optional",
+  "website": "https://kilo.ai",
+  "noAuth": true
+ },
+ "llm7": {
+  "baseUrl": "https://api.llm7.io/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "LLM7",
+  "alias": "llm7",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://llm7.io"
+ },
+ "morph": {
+  "baseUrl": "https://api.morphllm.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Morph",
+  "alias": "morph",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://morphllm.com"
+ },
+ "nan": {
+  "baseUrl": "https://api.nan.builders/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "NaN.Builders",
+  "alias": "nan",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://nan.builders"
+ },
+ "openadapter": {
+  "baseUrl": "https://api.openadapter.in/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "OpenAdapter",
+  "alias": "oad",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://openadapter.dev"
+ },
+ "poolside": {
+  "baseUrl": "https://inference.poolside.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Poolside",
+  "alias": "ps",
+  "category": "freetier",
+  "authType": "apikey",
+  "website": "https://poolside.ai"
+ },
+ "sambanova": {
+  "baseUrl": "https://api.sambanova.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "hidden": true,
+  "name": "SambaNova",
+  "alias": "samba",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://sambanova.ai"
+ },
+ "tencent": {
+  "baseUrl": "https://api.hunyuan.cloud.tencent.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Tencent Hunyuan",
+  "alias": "hunyuan",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://cloud.tencent.com/product/hunyuan"
+ },
+ "tokenharbor": {
+  "baseUrl": "https://tokenharbor.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Token Harbor",
+  "alias": "tokenharbor",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://tokenharbor.ai",
+  "passthroughModels": true
+ },
+ "atlara": {
+  "baseUrl": "https://api.atlara.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Atlara",
+  "alias": "atlara",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://atlara.ai",
+  "passthroughModels": true
+ },
+ "nodecode": {
+  "baseUrl": "https://api.nodecode.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "Nodecode",
+  "alias": "nodecode",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://nodecode.ai/cyber",
+  "passthroughModels": true
+ },
+ "totu-ai": {
+  "baseUrl": "https://totu-ai.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "TOTU AI",
+  "alias": "totu-ai",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://totu-ai.com",
+  "passthroughModels": true
+ },
+ "tokenrouter": {
+  "baseUrl": "https://api.tokenrouter.com/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "thinkingFormat": "tokenrouter",
+  "name": "TokenRouter",
+  "alias": "tokenrouter",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://www.tokenrouter.com"
+ },
+ "trae": {
+  "baseUrl": "https://core-normal.trae.ai/api/remote/v1",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "X-Trae-Client-Type": "web",
+   "X-Preferenced-Language": "en",
+   "Referer": "https://solo.trae.ai/"
+  },
+  "name": "trae",
+  "alias": "trae",
+  "category": "oauth",
+  "authType": "oauth",
+  "website": "https://www.trae.ai"
+ },
+ "windsurf": {
+  "baseUrl": "https://server.codeium.com/exa.language_server_pb.LanguageServerService/GetChatMessage",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "Content-Type": "application/grpc-web+proto",
+   "Accept": "application/grpc-web+proto",
+   "X-Grpc-Web": "1"
+  },
+  "name": "windsurf",
+  "alias": "windsurf",
+  "category": "oauth",
+  "authType": "oauth",
+  "website": "https://windsurf.com"
+ },
+ "freemilk": {
+  "baseUrl": "https://ai.milq.ai/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "FreeMilk",
+  "alias": "fm",
+  "category": "free",
+  "authType": "oauth",
+  "website": "https://freemilk.ai"
+ },
+ "zed": {
+  "baseUrl": "https://cloud.zed.dev/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "staticHeaders": {
+   "content-type": "application/json"
+  },
+  "name": "Zed",
+  "alias": "zd",
+  "category": "oauth",
+  "authType": "oauth",
+  "website": "https://zed.dev"
+ },
+ "atmorouter": {
+  "baseUrl": "https://atmorouter.dev/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "AtmoRouter",
+  "alias": "atmo",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://atmorouter.dev"
+ },
+ "runcrate": {
+  "baseUrl": "https://api.runcrate.ai/v1/chat/completions",
+  "authHeader": "Authorization",
+  "authScheme": "bearer",
+  "name": "RunCrate",
+  "alias": "rc",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://runcrate.ai"
+ },
+ "mmf": {
+  "name": "MMF",
+  "alias": "mmf",
+  "category": "apikey",
+  "hidden": true
+ },
+ "claude-web": {
+  "name": "Claude Web (Unofficial)",
+  "alias": "cw",
+  "category": "webcookie",
+  "authType": "cookie",
+  "website": "https://claude.ai",
+  "authHint": "Paste the sessionKey cookie from a logged-in claude.ai browser. Unofficial — may break anytime, violates Claude ToS, use at your own risk."
+ },
+ "selfhosted-tts": {
+  "name": "Self-Hosted TTS",
+  "alias": "selfhosted-tts",
+  "category": "apikey",
+  "authType": "none",
+  "website": "https://github.com/remsky/Kokoro-FastAPI",
+  "noAuth": true
+ },
+ "selfhosted-stt": {
+  "name": "Self-Hosted STT",
+  "alias": "selfhosted-stt",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://github.com/ggml-org/whisper.cpp"
+ },
+ "selfhosted-embedding": {
+  "name": "Self-Hosted Embedding",
+  "alias": "selfhosted-embedding",
+  "category": "apikey",
+  "authType": "apikey",
+  "website": "https://github.com/ggml-org/llama.cpp",
+  "noAuth": true
+ },
+ "sponsor-slot-2": {
+  "name": "Your Logo & Name Here (SPONSOR)",
+  "category": "sponsorship",
+  "authType": "sponsor"
+ },
+ "sponsor-slot-3": {
+  "name": "Your Logo & Name Here (SPONSOR)",
+  "category": "sponsorship",
+  "authType": "sponsor"
+ },
+ "sponsor-slot-4": {
+  "name": "Your Logo & Name Here (SPONSOR)",
+  "category": "sponsorship",
+  "authType": "sponsor"
+ }
+}
