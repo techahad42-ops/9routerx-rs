@@ -429,6 +429,7 @@ tbody tr:hover{background:#131a22}
   var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
   var fmt=function(n){if(n==null||isNaN(n))return "—";return Number(n).toLocaleString()};
   var state={authed:false,overview:null,models:[],filtered:[],page:0,pageSize:60,filter:"all",combos:{},connections:[],keys:[],chatKey:"",editingId:null,customMode:false,oauthTimers:{}};
+  var comboTests={};
 
   function toast(msg,kind){var d=document.createElement("div");d.className="toast "+(kind||"");d.textContent=msg;$("toasts").appendChild(d);setTimeout(function(){d.remove()},3800);}
   function debounce(fn,ms){var t;return function(){clearTimeout(t);var a=arguments,s=this;t=setTimeout(function(){fn.apply(s,a)},ms)}}
@@ -558,7 +559,7 @@ tbody tr:hover{background:#131a22}
         if(m.keyless)tags+='<span class="tag keyless">keyless</span> ';
         if(m.alias)tags+='<span class="tag">alias</span> ';
         if(!tags)tags='<span class="tag">catalog</span>';
-        return '<tr><td class="mono">'+esc(m.id)+'</td><td>'+esc(m.provider||m.owned_by||"")+'</td><td>'+tags+'</td><td class="mono muted">'+esc(m.root||m.target||"")+'</td><td><button class="btn small" data-use="'+esc(m.id)+'">Chat</button></td></tr>';
+        return '<tr><td class="mono">'+esc(m.id)+'</td><td>'+esc(m.provider||m.owned_by||"")+'</td><td>'+tags+'</td><td class="mono muted">'+esc(m.root||m.target||"")+'</td><td><div class="row" style="gap:5px;flex-wrap:nowrap"><button class="btn small" data-testmodel="'+esc(m.id)+'">Test</button><button class="btn small" data-use="'+esc(m.id)+'">Chat</button></div></td></tr>';
       }).join("");
     }
     $("pageInfo").textContent=total?("Page "+(state.page+1)+" of "+pages+" · "+fmt(total)):"";
@@ -584,21 +585,34 @@ tbody tr:hover{background:#131a22}
       var targets=(c.targets||[]).map(function(t){return t.raw});
       if(!comboEdit[n])comboEdit[n]={strategy:c.strategy||"fallback",targets:targets,dirty:false,resolved:c.targets||[]};
       var ed=comboEdit[n];
+      var tests=comboTests[n]||{};
       var rows=ed.targets.map(function(t,i){
         var res=(c.targets||[]).find(function(x){return x.raw===t;});
         var err=res&&res.ok===false?'<span class="err">'+esc(res.error||"unresolved")+'</span>':'';
-        return '<div class="target-row"><span class="ord">'+(i+1)+'</span><span class="t">'+esc(t)+' '+err+'</span>'+
+        var tr=tests[t];
+        var trHtml="";
+        if(tr){
+          if(tr.testing)trHtml='<span class="tag">testing…</span>';
+          else if(tr.ok)trHtml='<span class="tag ok">✓ '+fmt(tr.latencyMs)+' ms · '+esc(tr.provider||"")+'</span>';
+          else trHtml='<span class="tag error" title="'+esc(tr.error||"")+'">✗ '+esc((tr.status||"")+" "+(tr.error||"").slice(0,48))+'</span>';
+        }
+        return '<div class="target-row"><span class="ord">'+(i+1)+'</span><span class="t">'+esc(t)+' '+err+'</span>'+trHtml+
           '<button class="btn small" data-cmove="up" data-combo="'+esc(n)+'" data-idx="'+i+'" '+(i===0?'disabled':'')+'>↑</button>'+
           '<button class="btn small" data-cmove="down" data-combo="'+esc(n)+'" data-idx="'+i+'" '+(i===ed.targets.length-1?'disabled':'')+'>↓</button>'+
           '<button class="btn small danger" data-cdel="'+esc(n)+'" data-idx="'+i+'">×</button></div>';
       }).join("");
+      var tested=Object.keys(tests).filter(function(k){return tests[k]&&!tests[k].testing}).length;
+      var working=Object.keys(tests).filter(function(k){return tests[k]&&tests[k].ok}).length;
       return '<div class="combo-card"><div class="combo-head">'+
         '<span class="combo-name">'+esc(n)+'</span>'+
         '<select data-cstrategy="'+esc(n)+'" style="padding:4px 7px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2)">'+
           ["fallback","round-robin","random","hedge"].map(function(s){return '<option value="'+s+'" '+(ed.strategy===s?'selected':'')+'>'+s+'</option>'}).join("")+
         '</select>'+
         '<span class="tag">'+ed.targets.length+' targets</span>'+
+        (tested?'<span class="tag ok">'+working+'/'+tested+' working</span>':'')+
         '<div class="spacer"></div>'+
+        '<button class="btn small" data-ctest="'+esc(n)+'">Test models</button>'+
+        (tested?'<button class="btn small" data-cmoveworking="'+esc(n)+'">Move working to front</button>':'')+
         '<button class="btn small" data-cchat="'+esc(n)+'">Chat</button>'+
         '<button class="btn small primary" data-csave="'+esc(n)+'">Save</button>'+
         '<button class="btn small danger" data-cdelete="'+esc(n)+'">Delete</button>'+
@@ -616,6 +630,48 @@ tbody tr:hover{background:#131a22}
       toast("Combo "+name+" saved","ok");
       await loadCombos();await loadModels();await loadOverview();
     }catch(e){toast("Save failed: "+e.message,"err");}
+  }
+
+  async function testCombo(name,btn){
+    var ed=comboEdit[name];
+    if(!ed)return;
+    if(btn){btn.disabled=true;btn.textContent="Testing…";}
+    comboTests[name]={};
+    var targets=ed.targets.slice();
+    for(var i=0;i<targets.length;i++){
+      var t=targets[i];
+      comboTests[name][t]={testing:true};
+      renderCombos();
+      try{
+        var r=await api("/api/admin/test-model",{method:"POST",body:JSON.stringify({model:t,timeoutMs:15000})});
+        comboTests[name][t]=r;
+      }catch(e){
+        comboTests[name][t]={ok:false,error:e.message||"request failed"};
+      }
+      renderCombos();
+    }
+    var okCount=Object.keys(comboTests[name]).filter(function(k){return comboTests[name][k].ok}).length;
+    toast("Tested "+targets.length+" targets: "+okCount+" working",okCount?"ok":"err");
+    renderCombos();
+  }
+  function moveWorkingToFront(name){
+    var ed=comboEdit[name];
+    if(!ed)return;
+    var tests=comboTests[name]||{};
+    var working=ed.targets.filter(function(t){return tests[t]&&tests[t].ok});
+    var failing=ed.targets.filter(function(t){return !(tests[t]&&tests[t].ok)});
+    ed.targets=working.concat(failing);
+    renderCombos();
+    toast("Moved "+working.length+" working targets to the front — press Save to persist","ok");
+  }
+  async function testOneModel(id,btn){
+    if(btn){btn.disabled=true;btn.textContent="…";}
+    try{
+      var r=await api("/api/admin/test-model",{method:"POST",body:JSON.stringify({model:id,timeoutMs:15000})});
+      if(r.ok)toast(id+" ✓ "+fmt(r.latencyMs)+" ms via "+r.provider+(r.sample?(" · "+r.sample.slice(0,40)):""),"ok");
+      else toast(id+" ✗ "+((r.status?r.status+" ":"")+(r.error||"failed")).slice(0,140),"err");
+    }catch(e){toast(id+" test failed: "+e.message,"err");}
+    if(btn){btn.disabled=false;btn.textContent="Test";}
   }
 
   /* ---------- connections / providers ---------- */
@@ -792,12 +848,15 @@ tbody tr:hover{background:#131a22}
     box.classList.add("show");
     box.innerHTML="Starting "+provider+" login…";
     try{
-      var j=await api("/api/admin/oauth/start",{method:"POST",body:JSON.stringify({provider:provider})});
+      var startBody={provider:provider};
+      if(provider==="cline"||provider==="clinepass")startBody.redirectUri=location.origin+"/callback";
+      var j=await api("/api/admin/oauth/start",{method:"POST",body:JSON.stringify(startBody)});
       if(!j.ok){box.innerHTML='<span style="color:#ffb3ae">'+esc(j.error||"failed to start")+'</span>';return;}
       if(j.flow==="auth_code"){
-        box.innerHTML='<div>1. Open the authorization page: <a href="'+esc(j.authUrl)+'" target="_blank" rel="noopener">'+esc(j.authUrl)+'</a></div>'+
-          '<div style="margin-top:6px">2. After signing in, paste the returned code / token bundle:</div>'+
-          '<div class="row" style="margin-top:6px"><input id="oauth-code-'+esc(provider)+'" placeholder="authorization code or token bundle" spellcheck="false" style="flex:1 1 200px;padding:6px 9px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2)">'+
+        try{localStorage.setItem("rx_oauth_pending",JSON.stringify({provider:provider,state:j.state,verifier:j.codeVerifier,redirectUri:j.redirectUri,createdAt:Date.now()}));}catch(e){}
+        box.innerHTML='<div>1. <a href="'+esc(j.authUrl)+'" target="_blank" rel="noopener" class="btn small primary" style="text-decoration:none;display:inline-block">Open authorization page</a></div>'+
+          '<div class="hint" style="margin-top:6px">Sign in with Google. When the page stops on “Redirecting to your IDE…”, copy the full URL from the address bar (or the code it shows) and paste it below. The code is a base64 token bundle; the dashboard extracts it automatically.</div>'+
+          '<div class="row" style="margin-top:6px"><input id="oauth-code-'+esc(provider)+'" placeholder="paste full callback URL (…?code=…) or the code" spellcheck="false" style="flex:1 1 200px;padding:6px 9px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2)">'+
           '<button class="btn small primary" data-oauth-complete="'+esc(provider)+'" data-state="'+esc(j.state)+'">Complete login</button></div>';
       }else{
         box.innerHTML='<div>'+esc(j.instructions||"Open the link to approve this device:")+'</div>'+
@@ -848,20 +907,41 @@ tbody tr:hover{background:#131a22}
     poll();
     state.oauthTimers[provider]=setInterval(poll,interval);
   }
-  async function oauthComplete(provider,stateVal){
+  async function oauthComplete(provider,stateVal,codeInput){
     var input=$("oauth-code-"+provider);
-    if(!input||!input.value.trim()){toast("Paste the authorization code first","err");return;}
+    var code=codeInput||(input?input.value.trim():"");
+    if(!code){toast("Paste the authorization code first","err");return;}
+    var pending=null;
+    try{pending=JSON.parse(localStorage.getItem("rx_oauth_pending")||"null");}catch(e){}
+    var body={provider:provider,code:code,state:stateVal};
+    if(pending&&pending.provider===provider){
+      if(pending.verifier)body.codeVerifier=pending.verifier;
+      if(pending.redirectUri)body.redirectUri=pending.redirectUri;
+    }
     try{
-      var j=await api("/api/admin/oauth/complete",{method:"POST",body:JSON.stringify({provider:provider,code:input.value.trim(),state:stateVal})});
+      var j=await api("/api/admin/oauth/complete",{method:"POST",body:JSON.stringify(body)});
       var box=$("oauth-box-"+provider);
       if(j.ok&&j.status==="authorized"){
-        box.innerHTML='<span style="color:#8ee69b">Connected! Connection '+esc(j.id||"")+' saved.</span>';
+        try{localStorage.removeItem("rx_oauth_pending");}catch(e){}
+        if(box)box.innerHTML='<span style="color:#8ee69b">Connected! Connection '+esc(j.id||"")+' saved.</span>';
         toast(provider+" connected","ok");
         await Promise.all([loadConnections(),loadOverview()]);
-      }else{
+        loadOAuth();
+      }else if(box){
         box.innerHTML+='<div style="color:#ffb3ae;margin-top:6px">'+esc(j.error||"login failed")+'</div>';
-      }
+      }else{toast(j.error||"login failed","err");}
     }catch(e){toast("Complete failed: "+e.message,"err");}
+  }
+  async function maybeHandleOAuthCallback(){
+    var params=new URLSearchParams(location.search);
+    var code=params.get("code");
+    if(!code)return;
+    var pending=null;
+    try{pending=JSON.parse(localStorage.getItem("rx_oauth_pending")||"null");}catch(e){}
+    if(!pending||!pending.provider)return;
+    if(Date.now()-(pending.createdAt||0)>30*60*1000)return;
+    history.replaceState({},"","/ui");
+    await oauthComplete(pending.provider,pending.state||"",code);
   }
 
   /* ---------- breaker ---------- */
@@ -1074,6 +1154,9 @@ tbody tr:hover{background:#131a22}
       var d=t.dataset;
       if(d.use){$("chatModel").value=d.use;switchTab("chat");}
       if(d.cchat){$("chatModel").value=d.cchat;switchTab("chat");}
+      if(d.ctest){testCombo(d.ctest,t);}
+      if(d.cmoveworking){moveWorkingToFront(d.cmoveworking);}
+      if(d.testmodel){testOneModel(d.testmodel,t);}
       if(d.cmove){
         var ed=comboEdit[d.combo];if(!ed)return;
         var i=Number(d.idx),j=d.cmove==="up"?i-1:i+1;
@@ -1160,6 +1243,7 @@ tbody tr:hover{background:#131a22}
   function bootApp(){
     if(!booted){initEvents();booted=true;}
     loadOverview();loadModels();loadCombos();loadConnections();loadKeys();loadChatKey();
+    maybeHandleOAuthCallback();
     setInterval(function(){if(!state.authed)return;loadOverview();},15000);
     setInterval(function(){
       if(!state.authed)return;

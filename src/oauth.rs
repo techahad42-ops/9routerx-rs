@@ -54,6 +54,9 @@ pub fn supported() -> Vec<Value> {
         json!({"id": "freebuff", "label": "Freebuff", "flow": "device", "note": "Auth-code link flow (freebuff.com/login?auth_code=...), polled for an auth token."}),
         json!({"id": "cline", "label": "Cline", "flow": "auth_code", "note": "PKCE authorization_code flow: open authorize URL and paste the returned bundle/code."}),
         json!({"id": "clinepass", "label": "ClinePass", "flow": "auth_code", "note": "Same Cline authorize/token endpoints as Cline."}),
+        json!({"id": "opencode-zen", "label": "OpenCode Zen", "flow": "device", "note": "OpenCode Console device grant (opencode.ai/console); token stored as the opencode-zen key."}),
+        json!({"id": "opencode-go", "label": "OpenCode Go", "flow": "device", "note": "Same OpenCode Console device grant, stored as the opencode-go key."}),
+        json!({"id": "glm", "label": "Z.AI GLM Coding", "flow": "device", "note": "ZCode CLI polling OAuth: sign in with Z.ai, then mints a coding-plan API key."}),
     ]
 }
 
@@ -101,7 +104,7 @@ pub async fn providers(State(st): State<AppState>, headers: HeaderMap) -> Respon
 }
 
 async fn post_json(client: &reqwest::Client, url: &str, body: &Value, headers: &[(&str, &str)]) -> Result<(u16, Value), String> {
-    let mut req = client.post(url).json(body).timeout(std::time::Duration::from_secs(15));
+    let mut req = client.post(url).header("Accept", "application/json").json(body).timeout(std::time::Duration::from_secs(15));
     for (k, v) in headers {
         req = req.header(*k, *v);
     }
@@ -113,7 +116,7 @@ async fn post_json(client: &reqwest::Client, url: &str, body: &Value, headers: &
 }
 
 async fn post_form(client: &reqwest::Client, url: &str, form: &[(&str, &str)], headers: &[(&str, &str)]) -> Result<(u16, Value), String> {
-    let mut req = client.post(url).form(form).timeout(std::time::Duration::from_secs(15));
+    let mut req = client.post(url).header("Accept", "application/json").form(form).timeout(std::time::Duration::from_secs(15));
     for (k, v) in headers {
         req = req.header(*k, *v);
     }
@@ -125,7 +128,7 @@ async fn post_form(client: &reqwest::Client, url: &str, form: &[(&str, &str)], h
 }
 
 async fn get_json(client: &reqwest::Client, url: &str, headers: &[(&str, &str)]) -> Result<(u16, Value), String> {
-    let mut req = client.get(url).timeout(std::time::Duration::from_secs(15));
+    let mut req = client.get(url).header("Accept", "application/json").timeout(std::time::Duration::from_secs(15));
     for (k, v) in headers {
         req = req.header(*k, *v);
     }
@@ -303,8 +306,193 @@ pub async fn start(State(st): State<AppState>, headers: HeaderMap, Json(body): J
                 "instructions": "Sign in, then paste the code (or the token bundle) returned by Cline below."
             }))
         }
+        "opencode-zen" | "opencode-go" => {
+            let hdrs = [("User-Agent", "opencode/1.18.31")];
+            match post_json(
+                &st.client,
+                "https://opencode.ai/console/auth/device/code",
+                &json!({"client_id": "opencode-cli", "supports_org_scope": true}),
+                &hdrs,
+            )
+            .await
+            {
+                Ok((200, data)) => {
+                    let device_code = s(&data, &["device_code"]);
+                    if device_code.is_empty() {
+                        return json_response(StatusCode::OK, json!({"ok": false, "error": "opencode device authorization returned no device_code"}));
+                    }
+                    let mut uri = s(&data, &["verification_uri_complete"]);
+                    if uri.is_empty() {
+                        uri = s(&data, &["verification_uri"]);
+                    }
+                    if uri.starts_with('/') {
+                        uri = format!("https://opencode.ai{uri}");
+                    }
+                    json_response(StatusCode::OK, json!({
+                        "ok": true, "provider": provider, "flow": "device",
+                        "deviceCode": device_code, "userCode": s(&data, &["user_code"]),
+                        "verificationUri": uri,
+                        "interval": data.get("interval").and_then(|v| v.as_u64()).unwrap_or(5),
+                        "expiresIn": data.get("expires_in").and_then(|v| v.as_u64()).unwrap_or(600),
+                        "instructions": "Open the verification page and approve the OpenCode device."
+                    }))
+                }
+                Ok((status, data)) => json_response(StatusCode::OK, json!({"ok": false, "error": format!("opencode device authorization failed: HTTP {status} {}", s(&data, &["error_description", "error", "message"]))})),
+                Err(e) => json_response(StatusCode::OK, json!({"ok": false, "error": e})),
+            }
+        }
+        "glm" => {
+            let poll_token = random_hex(32);
+            let hdrs = [("Authorization", format!("Bearer {poll_token}"))];
+            let hdr_refs: Vec<(&str, &str)> = hdrs.iter().map(|(k, v)| (*k, v.as_str())).collect();
+            match post_json(&st.client, "https://zcode.z.ai/api/v1/oauth/cli/init", &json!({"provider": "zai"}), &hdr_refs).await {
+                Ok((200, data)) if glm_ok(&data) => {
+                    let inner = data.get("data").cloned().unwrap_or(Value::Null);
+                    let flow_id = s(&inner, &["flow_id"]);
+                    let auth_url = s(&inner, &["authorize_url"]);
+                    if flow_id.is_empty() || auth_url.is_empty() {
+                        return json_response(StatusCode::OK, json!({"ok": false, "error": "ZCode OAuth init response missing flow_id/authorize_url"}));
+                    }
+                    st.oauth_pending.lock().unwrap().insert(
+                        format!("glm:{flow_id}"),
+                        json!({"zcodePollToken": poll_token}),
+                    );
+                    json_response(StatusCode::OK, json!({
+                        "ok": true, "provider": "glm", "flow": "device",
+                        "deviceCode": flow_id, "userCode": "", "verificationUri": auth_url,
+                        "interval": inner.get("poll_interval_sec").and_then(|v| v.as_u64()).unwrap_or(3),
+                        "expiresIn": 300,
+                        "instructions": "Open the Z.ai sign-in link and approve the ZCode login."
+                    }))
+                }
+                Ok((status, data)) => json_response(StatusCode::OK, json!({"ok": false, "error": format!("ZCode OAuth init failed (HTTP {status}): {}", s(&data, &["msg", "error"]))})),
+                Err(e) => json_response(StatusCode::OK, json!({"ok": false, "error": e})),
+            }
+        }
         _ => json_response(StatusCode::OK, json!({"ok": false, "error": format!("unsupported oauth provider '{provider}'")})),
     }
+}
+
+fn glm_ok(v: &Value) -> bool {
+    match v.get("code") {
+        None => true,
+        Some(Value::Number(n)) => n.as_f64().map(|x| x == 0.0 || x == 200.0).unwrap_or(false),
+        Some(Value::String(x)) => x.is_empty() || x == "0" || x == "200",
+        _ => false,
+    }
+}
+
+fn glm_is_default_name(name: &str) -> bool {
+    let n = name.trim().to_lowercase();
+    n.contains("默认机构") || n.contains("默认项目") || n == "default"
+}
+
+fn glm_pick_org(customer: &Value) -> Option<(String, String)> {
+    let orgs = customer.get("organizations")?.as_array()?;
+    let mut first: Option<(String, String)> = None;
+    let mut default_choice: Option<(String, String)> = None;
+    for o in orgs {
+        let org_id = s(o, &["organizationId"]);
+        if org_id.is_empty() {
+            continue;
+        }
+        let org_name = s(o, &["organizationName"]);
+        if let Some(projects) = o.get("projects").and_then(|v| v.as_array()) {
+            for p in projects {
+                if s(p, &["projectType"]) == "2" {
+                    continue;
+                }
+                let project_id = s(p, &["projectId"]);
+                if project_id.is_empty() {
+                    continue;
+                }
+                let cand = (org_id.clone(), project_id);
+                if first.is_none() {
+                    first = Some(cand.clone());
+                }
+                if glm_is_default_name(&org_name) && glm_is_default_name(&s(p, &["projectName"])) {
+                    default_choice = Some(cand);
+                    break;
+                }
+            }
+        }
+        if default_choice.is_some() {
+            break;
+        }
+    }
+    default_choice.or(first)
+}
+
+async fn glm_resolve_plan(st: &AppState, zai_access: &str) -> Result<String, String> {
+    // 1. exchange the Z.ai OAuth token for a business JWT
+    let (status, data) = post_json(
+        &st.client,
+        "https://api.z.ai/api/auth/z/login",
+        &json!({"token": zai_access}),
+        &[("Content-Type", "application/json")],
+    )
+    .await?;
+    if status != 200 || !glm_ok(&data) {
+        return Err(format!("business login for Z.ai failed (HTTP {status}): {}", s(&data, &["msg", "error"])));
+    }
+    let inner = data.get("data").cloned().unwrap_or(Value::Null);
+    let mut business = s(&inner, &["access_token"]);
+    if business.is_empty() {
+        business = s(&inner, &["accessToken"]);
+    }
+    if business.is_empty() {
+        return Err("business login response from Z.ai is missing access_token".to_string());
+    }
+    let auth_header = format!("Bearer {business}");
+    let hdrs = [("Authorization", auth_header.as_str())];
+    let (status, info) = get_json(&st.client, "https://api.z.ai/api/biz/customer/getCustomerInfo", &hdrs).await?;
+    if status != 200 || !glm_ok(&info) {
+        return Err(format!("getCustomerInfo for Z.ai failed (HTTP {status})"));
+    }
+    let customer = info.get("data").cloned().unwrap_or_else(|| info.clone());
+    let Some((org_id, project_id)) = glm_pick_org(&customer) else {
+        return Err("unable to resolve Z.ai organization and project for the coding plan".to_string());
+    };
+    let keys_url = format!(
+        "https://api.z.ai/api/biz/v1/organization/{}/projects/{}/api_keys",
+        urlencode(&org_id),
+        urlencode(&project_id)
+    );
+    let (status, keys) = get_json(&st.client, &keys_url, &hdrs).await?;
+    if status != 200 {
+        return Err(format!("listing api_keys for Z.ai failed (HTTP {status})"));
+    }
+    let mut api_key = String::new();
+    if let Some(list) = keys.get("data").and_then(|v| v.as_array()) {
+        for item in list {
+            if s(item, &["name"]) == "zcode-api-key" {
+                api_key = s(item, &["apiKey"]);
+                break;
+            }
+        }
+    }
+    if api_key.is_empty() {
+        let (cstatus, created) = post_json(&st.client, &keys_url, &json!({"name": "zcode-api-key"}), &hdrs).await?;
+        if cstatus != 200 {
+            return Err(format!("creating api_key for Z.ai failed (HTTP {cstatus})"));
+        }
+        let created_inner = created.get("data").cloned().unwrap_or(created);
+        api_key = s(&created_inner, &["apiKey"]);
+    }
+    if api_key.trim().is_empty() {
+        return Err("api_keys response from Z.ai is missing apiKey".to_string());
+    }
+    let copy_url = format!("{keys_url}/copy/{}", urlencode(&api_key));
+    let (cstatus, copied) = get_json(&st.client, &copy_url, &hdrs).await?;
+    if cstatus != 200 {
+        return Err(format!("copying api key for Z.ai failed (HTTP {cstatus})"));
+    }
+    let copied_inner = copied.get("data").cloned().unwrap_or(copied);
+    let secret = s(&copied_inner, &["secretKey"]);
+    if secret.trim().is_empty() {
+        return Err("api key copy response from Z.ai is missing secretKey".to_string());
+    }
+    Ok(format!("{api_key}.{secret}"))
 }
 
 fn urlencode(s: &str) -> String {
@@ -554,6 +742,115 @@ pub async fn poll(State(st): State<AppState>, headers: HeaderMap, Json(body): Js
                 Err(e) => json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": e})),
             }
         }
+        "opencode-zen" | "opencode-go" => {
+            let hdrs = [("User-Agent", "opencode/1.18.31")];
+            match post_json(
+                &st.client,
+                "https://opencode.ai/console/auth/device/token",
+                &json!({"client_id": "opencode-cli", "device_code": code, "grant_type": "urn:ietf:params:oauth:grant-type:device_code"}),
+                &hdrs,
+            )
+            .await
+            {
+                Ok((200, data)) => {
+                    let err = s(&data, &["error"]);
+                    if err == "authorization_pending" || err == "slow_down" {
+                        return json_response(StatusCode::OK, json!({"ok": true, "status": "pending", "provider": provider}));
+                    }
+                    if !err.is_empty() {
+                        return json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": format!("{err}: {}", s(&data, &["error_description"]))}));
+                    }
+                    let access = s(&data, &["access_token"]);
+                    if access.is_empty() {
+                        return json_response(StatusCode::OK, json!({"ok": true, "status": "pending", "provider": provider}));
+                    }
+                    let refresh = s(&data, &["refresh_token"]);
+                    let expires_in = data.get("expires_in").and_then(|v| v.as_u64());
+                    let mut psd = json!({"authMethod": "oauth", "server": "https://opencode.ai/console"});
+                    let auth = format!("Bearer {access}");
+                    if let Ok((200, user)) = get_json(&st.client, "https://opencode.ai/console/api/user", &[("Authorization", auth.as_str()), ("User-Agent", "opencode/1.18.31")]).await {
+                        if let Some(id) = user.get("id").and_then(|v| v.as_str()) {
+                            psd["accountId"] = json!(id);
+                        }
+                    }
+                    if let Ok((200, orgs)) = get_json(&st.client, "https://opencode.ai/console/api/orgs", &[("Authorization", auth.as_str()), ("User-Agent", "opencode/1.18.31")]).await {
+                        let org_id = orgs.get("org_id").and_then(|v| v.as_str()).unwrap_or("");
+                        if !org_id.is_empty() {
+                            psd["orgId"] = json!(org_id);
+                        }
+                    }
+                    match save_connection(&st, &provider, Some(access.clone()), &access, &refresh, None, expires_in, psd) {
+                        Ok(id) => json_response(StatusCode::OK, json!({"ok": true, "status": "authorized", "provider": provider, "id": id})),
+                        Err(e) => json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": e})),
+                    }
+                }
+                Ok((status, data)) => {
+                    let err = s(&data, &["error"]);
+                    if err == "authorization_pending" || err == "slow_down" {
+                        json_response(StatusCode::OK, json!({"ok": true, "status": "pending", "provider": provider}))
+                    } else {
+                        json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": format!("OpenCode token exchange failed: HTTP {status} {err}")}))
+                    }
+                }
+                Err(e) => json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": e})),
+            }
+        }
+        "glm" => {
+            let poll_token = {
+                let map = st.oauth_pending.lock().unwrap();
+                map.get(&format!("glm:{code}"))
+                    .and_then(|v| v.get("zcodePollToken"))
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string()
+            };
+            if poll_token.is_empty() {
+                return json_response(StatusCode::OK, json!({"ok": false, "status": "expired", "error": "ZCode login session expired — start again"}));
+            }
+            let auth = format!("Bearer {poll_token}");
+            let poll_url = format!("https://zcode.z.ai/api/v1/oauth/cli/poll/{}", urlencode(&code));
+            match get_json(&st.client, &poll_url, &[("Authorization", auth.as_str())]).await {
+                Ok((404, _)) => json_response(StatusCode::OK, json!({"ok": true, "status": "pending", "provider": provider})),
+                Ok((200, data)) if glm_ok(&data) => {
+                    let inner = data.get("data").cloned().unwrap_or(Value::Null);
+                    let state_val = s(&inner, &["status"]);
+                    if state_val == "pending" {
+                        return json_response(StatusCode::OK, json!({"ok": true, "status": "pending", "provider": provider}));
+                    }
+                    if state_val == "failed" {
+                        return json_response(StatusCode::OK, json!({"ok": false, "status": "denied", "error": "ZCode authorization failed or was cancelled"}));
+                    }
+                    if state_val != "ready" {
+                        return json_response(StatusCode::OK, json!({"ok": true, "status": "pending", "provider": provider}));
+                    }
+                    let zai = inner.get("zai").cloned().unwrap_or(Value::Null);
+                    let mut zai_access = s(&zai, &["access_token", "accessToken"]);
+                    if zai_access.is_empty() {
+                        zai_access = s(&inner, &["accessToken", "access_token"]);
+                    }
+                    if zai_access.is_empty() {
+                        return json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": "ZCode poll response missing access token"}));
+                    }
+                    let plan_key = match glm_resolve_plan(&st, &zai_access).await {
+                        Ok(k) => k,
+                        Err(e) => return json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": e})),
+                    };
+                    let user = inner.get("user").cloned().unwrap_or(Value::Null);
+                    let email = s(&user, &["email"]);
+                    let mut psd = json!({"authMethod": "cli_poll", "zcodeJwtToken": s(&inner, &["token"])});
+                    if let Some(uid) = user.get("user_id").and_then(|v| v.as_str()) {
+                        psd["userId"] = json!(uid);
+                    }
+                    match save_connection(&st, "glm", Some(plan_key.clone()), &plan_key, "", if email.is_empty() { None } else { Some(email) }, None, psd) {
+                        Ok(id) => json_response(StatusCode::OK, json!({"ok": true, "status": "authorized", "provider": "glm", "id": id})),
+                        Err(e) => json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": e})),
+                    }
+                }
+                Ok((200, data)) => json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": format!("ZCode poll error: {}", s(&data, &["msg", "error"]))})),
+                Ok((status, _)) => json_response(StatusCode::OK, json!({"ok": true, "status": "pending", "message": format!("HTTP {status}")})),
+                Err(e) => json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": e})),
+            }
+        }
         _ => json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": format!("unsupported poll provider '{provider}'")})),
     }
 }
@@ -586,12 +883,49 @@ fn decode_cline_bundle(code: &str) -> Option<Value> {
     serde_json::from_str::<Value>(&text[..=end]).ok()
 }
 
+fn percent_decode(s: &str) -> String {
+    let bytes = s.as_bytes();
+    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
+                out.push(v);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).to_string()
+}
+
+fn extract_code_from_input(raw: &str) -> String {
+    let mut code = raw.trim().to_string();
+    if code.contains("code=") {
+        let after = code.split("code=").nth(1).unwrap_or("").to_string();
+        code = after.split('&').next().unwrap_or("").to_string();
+    }
+    for _ in 0..5 {
+        if !code.contains('%') {
+            break;
+        }
+        let decoded = percent_decode(&code);
+        if decoded == code {
+            break;
+        }
+        code = decoded;
+    }
+    code
+}
+
 pub async fn complete(State(st): State<AppState>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
     if let Err(resp) = guard(&st, &headers) {
         return resp;
     }
     let provider = body.get("provider").and_then(|v| v.as_str()).unwrap_or("").trim().to_ascii_lowercase();
-    let code = body.get("code").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    let code = extract_code_from_input(body.get("code").and_then(|v| v.as_str()).unwrap_or(""));
     if code.is_empty() {
         return openai_error(StatusCode::BAD_REQUEST, "code is required", "invalid_request_error", "bad_request");
     }
@@ -640,7 +974,18 @@ pub async fn complete(State(st): State<AppState>, headers: HeaderMap, Json(body)
         "grant_type": "authorization_code",
         "client_type": "extension",
     });
-    match post_json(&st.client, "https://api.cline.bot/api/v1/auth/token", &payload, &[]).await {
+    let cline_headers = [
+        ("HTTP-Referer", "https://cline.bot"),
+        ("X-Title", "Cline"),
+        ("User-Agent", "9Router/1.0.0"),
+        ("X-PLATFORM", "win32"),
+        ("X-PLATFORM-VERSION", "v1.0"),
+        ("X-CLIENT-TYPE", "9router"),
+        ("X-CLIENT-VERSION", "1.0.0"),
+        ("X-CORE-VERSION", "1.0.0"),
+        ("X-IS-MULTIROOT", "false"),
+    ];
+    match post_json(&st.client, "https://api.cline.bot/api/v1/auth/token", &payload, &cline_headers).await {
         Ok((200, data)) => {
             let inner = data.get("data").cloned().unwrap_or(Value::Null);
             let mut access = s(&inner, &["accessToken"]);
@@ -659,7 +1004,12 @@ pub async fn complete(State(st): State<AppState>, headers: HeaderMap, Json(body)
                 Err(e) => json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": e})),
             }
         }
-        Ok((status, _)) => json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": format!("Cline token exchange failed: HTTP {status}")})),
+        Ok((status, data)) => {
+            let detail = s(&data, &["error_description", "error", "message", "msg"]);
+            let raw = data.get("_raw").and_then(|v| v.as_str()).unwrap_or("");
+            let detail = if detail.is_empty() { raw.chars().take(160).collect::<String>() } else { detail };
+            json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": format!("Cline token exchange failed: HTTP {status} {detail}")}))
+        }
         Err(e) => json_response(StatusCode::OK, json!({"ok": false, "status": "error", "error": e})),
     }
 }

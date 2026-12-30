@@ -822,6 +822,101 @@ pub async fn import_backup(State(st): State<AppState>, headers: HeaderMap, Json(
     json_response(StatusCode::OK, json!({"ok": true, "imported": result}))
 }
 
+/* ------------------------- model / combo target testing ------------------------- */
+
+pub async fn test_model(State(st): State<AppState>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    guard!(st, headers);
+    let model = body.get("model").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    if model.is_empty() {
+        return bad_request("model is required");
+    }
+    let timeout_ms = body.get("timeoutMs").and_then(|v| v.as_u64()).unwrap_or(15000).clamp(1000, 120000);
+    let prompt = body
+        .get("prompt")
+        .and_then(|v| v.as_str())
+        .unwrap_or("Reply with the single word OK")
+        .to_string();
+    let catalog = st.cat();
+    let config = st.cfg();
+    let route = match crate::routing::resolve(&model, &catalog, &config) {
+        Ok(r) => r,
+        Err(e) => {
+            return json_response(StatusCode::OK, json!({"ok": false, "model": model, "error": e.message(), "latencyMs": 0}));
+        }
+    };
+    let target = match route.targets.first() {
+        Some(t) => t.clone(),
+        None => return json_response(StatusCode::OK, json!({"ok": false, "model": model, "error": "no targets"})),
+    };
+    let payload = json!({
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "max_tokens": 16,
+        "stream": false,
+    });
+    let t0 = std::time::Instant::now();
+    let fut = async {
+        match crate::upstream::send(&st, &target, &payload, false).await {
+            Ok(resp) => {
+                let status = resp.status().as_u16();
+                let text = resp.text().await.unwrap_or_default();
+                (status, text)
+            }
+            Err(e) => (e.status.unwrap_or(0), e.message),
+        }
+    };
+    let outcome = tokio::time::timeout(std::time::Duration::from_millis(timeout_ms), fut).await;
+    let latency_ms = t0.elapsed().as_millis() as u64;
+    match outcome {
+        Err(_) => json_response(
+            StatusCode::OK,
+            json!({
+                "ok": false, "model": model, "provider": target.provider, "upstreamModel": target.model,
+                "latencyMs": latency_ms, "error": format!("timeout after {timeout_ms} ms")
+            }),
+        ),
+        Ok((status, text)) => {
+            if (200..300).contains(&status) {
+                let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+                let msg = v
+                    .get("choices")
+                    .and_then(|c| c.get(0))
+                    .and_then(|c| c.get("message"))
+                    .cloned()
+                    .unwrap_or(Value::Null);
+                let sample = msg
+                    .get("content")
+                    .and_then(|x| x.as_str())
+                    .or_else(|| msg.get("reasoning").and_then(|x| x.as_str()))
+                    .map(|s| s.chars().take(120).collect::<String>())
+                    .unwrap_or_default();
+                json_response(
+                    StatusCode::OK,
+                    json!({
+                        "ok": true, "status": status, "model": model,
+                        "provider": target.provider, "upstreamModel": target.model,
+                        "latencyMs": latency_ms, "sample": sample
+                    }),
+                )
+            } else {
+                let err = if status == 0 {
+                    text.chars().take(240).collect::<String>()
+                } else {
+                    crate::upstream::extract_error(status, text.as_bytes())
+                };
+                json_response(
+                    StatusCode::OK,
+                    json!({
+                        "ok": false, "status": status, "model": model,
+                        "provider": target.provider, "upstreamModel": target.model,
+                        "latencyMs": latency_ms, "error": err
+                    }),
+                )
+            }
+        }
+    }
+}
+
 /* ------------------------- breaker / stats (session-protected) ------------------------- */
 
 pub async fn admin_breaker(State(st): State<AppState>, headers: HeaderMap) -> Response {
