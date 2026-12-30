@@ -243,10 +243,11 @@ the request is forwarded, so all text models behave as if they had vision.
   `/api/stats` reports `vision.{calls,descriptions,failures,cacheHits,rewrites}`.
 
 `ROUTERX_VISION_MODEL` (primary) and `ROUTERX_VISION_FALLBACKS` (comma list) name targets in the
-same `provider/model` form used by combos, e.g. `ovh/Qwen2.5-VL-72B-Instruct`. Defaults are
-`ovh/Qwen2.5-VL-72B-Instruct`, `kgw/nvidia/nemotron-3.5-super-vl:free`,
-`nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (first live-verified; the NVIDIA pair was scoring
-503 `content safety screening` at deploy time and acts as fallback).
+same `provider/model` form used by combos. Live-verified defaults at deploy time:
+`kgw/openrouter/free` (fast, routes to a vision-capable free model), `ovh/Qwen2.5-VL-72B-Instruct`
+(accurate but rate-limited on the free tier), `kgw/particle-ai/particle-1:free`, then
+`kgw/nvidia/nemotron-3.5-super-vl:free` and `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`
+(these two were answering 503 `content safety screening` at deploy time and act as late fallbacks).
 
 ### Environment
 
@@ -256,8 +257,8 @@ same `provider/model` form used by combos, e.g. `ovh/Qwen2.5-VL-72B-Instruct`. D
 | `ROUTERX_DATA_DIR` | `/data` | Where `state.json` (keys, providers, tokens, combos) is persisted |
 | `ROUTERX_MODEL_SCOPE` | `combos` | `combos` trims `/v1/models` to combo + custom models; `all` disables trimming |
 | `ROUTERX_VISION_ENABLE` | `true` | Master switch for the vision routing layer (`0/false/off` disables) |
-| `ROUTERX_VISION_MODEL` | `ovh/Qwen2.5-VL-72B-Instruct` | Primary vision model |
-| `ROUTERX_VISION_FALLBACKS` | `kgw/nvidia/nemotron-3.5-super-vl:free,nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | Comma list of fallback vision models |
+| `ROUTERX_VISION_MODEL` | `kgw/openrouter/free` | Primary vision model |
+| `ROUTERX_VISION_FALLBACKS` | `ovh/Qwen2.5-VL-72B-Instruct,kgw/particle-ai/particle-1:free,kgw/nvidia/nemotron-3.5-super-vl:free,nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | Comma list of fallback vision models |
 | `ROUTERX_VISION_TIMEOUT_MS` | `30000` | Per-vision-model call timeout |
 | `ROUTERX_VISION_CACHE` | `true` | Cache descriptions keyed by image hash |
 | `ROUTERX_VISION_CAPABLE_MODELS` | (empty) | Extra model-id substrings treated as vision-capable |

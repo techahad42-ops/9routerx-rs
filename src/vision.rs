@@ -14,7 +14,7 @@ pub const VISION_ALIASES: &[&str] = &["vision", "blood-vision"];
 const VISION_CACHE_MAX: usize = 256;
 const VISION_CACHE_TTL_SECS: u64 = 24 * 3600;
 const CONTEXT_MAX_CHARS: usize = 2500;
-const VISION_MAX_TOKENS: u64 = 1500;
+const VISION_MAX_TOKENS: u64 = 2000;
 
 const CAPABILITY_PATTERNS: &[&str] = &[
     "vision",

@@ -59,7 +59,9 @@ pub struct Config {
 }
 
 pub const DEFAULT_VISION_MODELS: &[&str] = &[
+    "kgw/openrouter/free",
     "ovh/Qwen2.5-VL-72B-Instruct",
+    "kgw/particle-ai/particle-1:free",
     "kgw/nvidia/nemotron-3.5-super-vl:free",
     "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
 ];
