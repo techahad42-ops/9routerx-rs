@@ -7,6 +7,7 @@ pub const PROVIDERS_JSON: &str = include_str!("../catalog/providers.json");
 pub const ALIASES_JSON: &str = include_str!("../catalog/aliases.json");
 pub const FREE_MODELS_JSON: &str = include_str!("../catalog/free_models.json");
 pub const PROVIDER_MODELS_JSON: &str = include_str!("../catalog/provider_models.json");
+pub const CUSTOM_MODELS_JSON: &str = include_str!("../catalog/custom_models.json");
 
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -174,6 +175,20 @@ impl Catalog {
 
         for extra in extras {
             cat.register_extra(extra.clone());
+        }
+
+        let custom: HashMap<String, Vec<String>> =
+            serde_json::from_str(CUSTOM_MODELS_JSON).expect("embedded custom_models.json is valid");
+        for (alias, list) in custom {
+            let pid = cat
+                .resolve_provider_token(&alias)
+                .unwrap_or_else(|| alias.clone());
+            let entry = cat.provider_models.entry(pid).or_default();
+            for m in list {
+                if !entry.contains(&m) {
+                    entry.push(m);
+                }
+            }
         }
 
         cat.rebuild_index();
