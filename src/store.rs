@@ -120,6 +120,27 @@ pub fn data_dir_from_env() -> PathBuf {
     PathBuf::from("/data")
 }
 
+
+fn target_priority() -> Vec<String> {
+    std::env::var("ROUTERX_TARGET_PRIORITY")
+        .unwrap_or_else(|_| "kgw/openrouter/free,kc/openrouter/free".to_string())
+        .split(",")
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
+fn reorder_targets(targets: &mut Vec<String>, priority: &[String]) {
+    let mut ordered: Vec<String> = Vec::new();
+    for p in priority {
+        if let Some(pos) = targets.iter().position(|t| t == p) {
+            ordered.push(targets.remove(pos));
+        }
+    }
+    ordered.append(targets);
+    *targets = ordered;
+}
+
 impl Store {
     pub fn load(base: Config) -> Store {
         let model_scope = std::env::var("ROUTERX_MODEL_SCOPE")
@@ -278,6 +299,12 @@ impl Store {
         cfg.extra_providers = extras.clone();
 
         cfg.combos = self.data.combos.clone();
+        let priority = target_priority();
+        if !priority.is_empty() {
+            for combo in cfg.combos.values_mut() {
+                reorder_targets(&mut combo.targets, &priority);
+            }
+        }
         if cfg.default_combo.is_none() && cfg.combos.contains_key("claude-astra-6.44") {
             cfg.default_combo = Some("claude-astra-6.44".to_string());
         }
