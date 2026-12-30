@@ -376,9 +376,9 @@ tbody tr:hover{background:#131a22}
         <h2 style="margin:0">OAuth / device-code logins</h2>
         <button class="btn small" id="oauthReload">Reload</button>
       </div>
-      <div class="hint" style="margin-bottom:10px">Ported flows from the Go 9routerx source: kilocode, codebuddy-intl, nous, freebuff (device/auth-code) and cline/clinepass (PKCE paste-code). Tokens are stored in the data dir and applied to routing immediately.</div>
+      <div class="hint" style="margin-bottom:10px">Ported from the Go 9routerx source: kilocode, codebuddy-intl, nous, freebuff, cline/clinepass (paste the callback URL / token bundle), opencode-zen & opencode-go, Z.ai GLM Coding (glm), OpenRouter (PKCE), MiniMax Code, plus keyless providers (kilo-gateway, opencode). Tokens are stored in the data dir, refreshed in the background and applied to routing immediately; free models are fetched on login.</div>
       <div class="oauth-grid" id="oauthGrid"><div class="empty">Loading…</div></div>
-      <div class="hint" style="margin-top:10px">Not ported: freebuff's agent-runs executor and codebuddy's streaming envelope are still needed for those providers to serve chat; their tokens are saved and will be used by the standard OpenAI-compatible lane where applicable.</div>
+      <div class="hint" style="margin-top:10px">Note: MiniMax Code speaks Anthropic Messages (not routable on the OpenAI lane yet); freebuff/codebuddy tokens are stored and used on their compatible lanes.</div>
     </div>
   </section>
 
@@ -833,11 +833,20 @@ tbody tr:hover{background:#131a22}
       var list=j.providers||[];
       $("oauthGrid").innerHTML=list.map(function(p){
         var statusTagHtml=statusTag(p.status);
+        var flowTag='<span class="tag">'+esc(p.flow||"oauth")+'</span>';
+        var action="";
+        if(p.flow==="keyless"){
+          action='<button class="btn small primary" data-oauth-fetch="'+esc(p.id)+'">Fetch free models</button>';
+        }else if(p.flow==="apikey"){
+          action='<button class="btn small" data-oauth-apikey="'+esc(p.id)+'">Set API key</button>';
+        }else{
+          action='<button class="btn small primary" data-oauth-start="'+esc(p.id)+'" data-flow="'+esc(p.flow)+'">'+(p.connected?'Re-auth':'Connect')+'</button>';
+        }
         return '<div class="oauth-card" data-oauth-card="'+esc(p.id)+'">'+
-          '<h3>'+esc(p.label)+' '+statusTagHtml+'</h3>'+
+          '<h3>'+esc(p.label)+' '+statusTagHtml+' '+flowTag+'</h3>'+
           '<div class="hint" style="margin-top:4px">'+esc(p.note)+'</div>'+
-          '<div class="hint" style="margin-top:4px">provider id: <code>'+esc(p.id)+'</code>'+(p.email?' · '+esc(p.email):'')+(p.expiresAt?' · expires '+esc(fmtTime(p.expiresAt)):'')+'</div>'+
-          '<div class="row" style="margin-top:8px"><button class="btn small primary" data-oauth-start="'+esc(p.id)+'" data-flow="'+esc(p.flow)+'">'+(p.connected?'Re-auth':'Connect')+'</button></div>'+
+          '<div class="hint" style="margin-top:4px">provider id: <code>'+esc(p.id)+'</code>'+(p.email?' · '+esc(p.email):'')+(p.expiresAt?' · expires '+esc(fmtTime(p.expiresAt)):'')+(p.modelCount?' · '+p.modelCount+' models':'')+'</div>'+
+          '<div class="row" style="margin-top:8px">'+action+'</div>'+
           '<div class="oauth-box" id="oauth-box-'+esc(p.id)+'"></div>'+
         '</div>';
       }).join("");
@@ -849,10 +858,15 @@ tbody tr:hover{background:#131a22}
     box.innerHTML="Starting "+provider+" login…";
     try{
       var startBody={provider:provider};
-      if(provider==="cline"||provider==="clinepass")startBody.redirectUri=location.origin+"/callback";
+      if(flow==="auth_code"||flow==="pkce")startBody.redirectUri=location.origin+"/callback";
       var j=await api("/api/admin/oauth/start",{method:"POST",body:JSON.stringify(startBody)});
       if(!j.ok){box.innerHTML='<span style="color:#ffb3ae">'+esc(j.error||"failed to start")+'</span>';return;}
-      if(j.flow==="auth_code"){
+      if(j.flow==="keyless"){
+        box.innerHTML='<div>'+esc(j.instructions||"No login needed.")+'</div>';
+        fetchOAuthModels(provider,box);
+        return;
+      }
+      if(j.flow==="auth_code"||j.flow==="pkce"){
         try{localStorage.setItem("rx_oauth_pending",JSON.stringify({provider:provider,state:j.state,verifier:j.codeVerifier,redirectUri:j.redirectUri,createdAt:Date.now()}));}catch(e){}
         box.innerHTML='<div>1. <a href="'+esc(j.authUrl)+'" target="_blank" rel="noopener" class="btn small primary" style="text-decoration:none;display:inline-block">Open authorization page</a></div>'+
           '<div class="hint" style="margin-top:6px">Sign in with Google. When the page stops on “Redirecting to your IDE…”, copy the full URL from the address bar (or the code it shows) and paste it below. The code is a base64 token bundle; the dashboard extracts it automatically.</div>'+
@@ -880,7 +894,9 @@ tbody tr:hover{background:#131a22}
         return;
       }
       try{
-        var j=await api("/api/admin/oauth/poll",{method:"POST",body:JSON.stringify({provider:provider,deviceCode:info.deviceCode})});
+        var pollBody={provider:provider,deviceCode:info.deviceCode};
+        if(info.session){pollBody.fingerprintHash=info.session.fingerprintHash;pollBody.expiresAt=info.session.expiresAt;}
+        var j=await api("/api/admin/oauth/poll",{method:"POST",body:JSON.stringify(pollBody)});
         if(j.status==="authorized"){
           clearInterval(state.oauthTimers[provider]);
           var box=$("oauth-box-"+provider);
@@ -931,6 +947,32 @@ tbody tr:hover{background:#131a22}
         box.innerHTML+='<div style="color:#ffb3ae;margin-top:6px">'+esc(j.error||"login failed")+'</div>';
       }else{toast(j.error||"login failed","err");}
     }catch(e){toast("Complete failed: "+e.message,"err");}
+  }
+  async function fetchOAuthModels(provider,box){
+    if(box)box.innerHTML="Fetching free models…";
+    try{
+      var j=await api("/api/admin/oauth/fetch-models",{method:"POST",body:JSON.stringify({provider:provider,freeOnly:true,save:true})});
+      var names=(j.models||[]).map(function(m){return typeof m==="string"?m:(m.id||m.name||"")}).filter(Boolean);
+      if(box)box.innerHTML='<div style="color:#8ee69b">Saved '+names.length+' free models'+(j.filter?(" ("+esc(j.filter)+")"):"")+'.</div>'+(names.length?'<div class="hint mono" style="margin-top:4px">'+esc(names.slice(0,8).join(", "))+(names.length>8?" …":"")+'</div>':'');
+      toast(provider+": "+names.length+" free models","ok");
+      await Promise.all([loadConnections(),loadModels(),loadOverview()]);
+      loadOAuth();
+    }catch(e){if(box)box.innerHTML='<span style="color:#ffb3ae">'+esc(e.message)+'</span>';toast("Fetch failed: "+e.message,"err");}
+  }
+  function openApiKeyBox(provider){
+    var box=$("oauth-box-"+provider);
+    box.classList.add("show");
+    box.innerHTML='<div>Paste the provider API key:</div><div class="row" style="margin-top:6px"><input id="oauth-apikey-'+esc(provider)+'" type="password" placeholder="API key" spellcheck="false" autocomplete="off" style="flex:1 1 180px;padding:6px 9px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2)"><button class="btn small primary" data-oauth-savekey="'+esc(provider)+'">Save key</button></div>';
+  }
+  async function saveOAuthApiKey(provider){
+    var input=$("oauth-apikey-"+provider);
+    var key=input?input.value.trim():"";
+    if(!key){toast("Paste an API key first","err");return;}
+    try{
+      await api("/api/admin/connections",{method:"POST",body:JSON.stringify({provider:provider,isCustom:false,authType:"apikey",apiKey:key,isActive:true})});
+      toast(provider+" key saved","ok");
+      await Promise.all([loadOAuth(),loadConnections(),loadOverview()]);
+    }catch(e){toast("Save failed: "+e.message,"err");}
   }
   async function maybeHandleOAuthCallback(){
     var params=new URLSearchParams(location.search);
@@ -1228,6 +1270,9 @@ tbody tr:hover{background:#131a22}
       if(d.breset){resetBreaker(d.breset);}
       if(d.oauthStart){oauthStart(d.oauthStart,d.flow);}
       if(d.oauthComplete){oauthComplete(d.oauthComplete,d.state);}
+      if(d.oauthFetch){fetchOAuthModels(d.oauthFetch,$("oauth-box-"+d.oauthFetch));}
+      if(d.oauthApikey){openApiKeyBox(d.oauthApikey);}
+      if(d.oauthSavekey){saveOAuthApiKey(d.oauthSavekey);}
     });
     document.addEventListener("change",function(e){
       var t=e.target;

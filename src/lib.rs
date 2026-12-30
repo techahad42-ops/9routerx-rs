@@ -12,3 +12,4 @@ pub mod upstream;
 pub mod store;
 pub mod admin;
 pub mod oauth;
+pub mod oauth_ext;

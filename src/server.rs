@@ -1,4 +1,4 @@
-use crate::{admin, auth, oauth};
+use crate::{admin, auth, oauth_ext};
 use crate::http_util::{json_response, openai_error};
 use crate::openai;
 use crate::anthropic;
@@ -38,10 +38,13 @@ pub fn router(state: AppState) -> Router {
         .route("/api/admin/breaker", get(admin::admin_breaker))
         .route("/api/admin/breaker/reset", post(admin::admin_breaker_reset))
         .route("/api/admin/stats", get(admin::admin_stats))
-        .route("/api/admin/oauth/providers", get(oauth::providers))
-        .route("/api/admin/oauth/start", post(oauth::start))
-        .route("/api/admin/oauth/poll", post(oauth::poll))
-        .route("/api/admin/oauth/complete", post(oauth::complete))
+        .route("/api/admin/oauth/providers", get(oauth_ext::catalog))
+        .route("/api/admin/oauth/start", post(oauth_ext::start))
+        .route("/api/admin/oauth/poll", post(oauth_ext::poll))
+        .route("/api/admin/oauth/complete", post(oauth_ext::complete))
+        .route("/api/admin/oauth/callback/{provider}", get(oauth_ext::callback))
+        .route("/api/admin/oauth/refresh", post(oauth_ext::refresh))
+        .route("/api/admin/oauth/fetch-models", post(oauth_ext::fetch_models))
         .route("/health", get(health))
         .route("/healthz", get(health))
         .route("/api/health", get(health))

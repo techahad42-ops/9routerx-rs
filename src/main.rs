@@ -58,6 +58,8 @@ async fn main() {
         if state.cfg().api_keys.is_empty() { "open" } else { "required" }
     );
 
+    routerx_rs::oauth_ext::spawn_refresh_loop(state.clone());
+
     let app = server::router(state).fallback(server::fallback);
     let addr = format!("{host}:{port}");
     let listener = match tokio::net::TcpListener::bind(&addr).await {

@@ -8,6 +8,7 @@ pub const ALIASES_JSON: &str = include_str!("../catalog/aliases.json");
 pub const FREE_MODELS_JSON: &str = include_str!("../catalog/free_models.json");
 pub const PROVIDER_MODELS_JSON: &str = include_str!("../catalog/provider_models.json");
 pub const CUSTOM_MODELS_JSON: &str = include_str!("../catalog/custom_models.json");
+pub const RECOMMENDED_JSON: &str = include_str!("../catalog/recommended_models.json");
 
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -374,6 +375,39 @@ impl Catalog {
             }
         }
         None
+    }
+
+    /// Expose the verified working model ids (from the MANA-9 probe) even if they
+    /// are not in the embedded provider_models catalog, adding them to the catalog
+    /// index so unprefixed lookup and routing resolve them too.
+    pub fn add_recommended(&mut self, ids: &[String]) -> HashSet<(String, String)> {
+        let mut pairs = HashSet::new();
+        for id in ids {
+            let Some((prefix, rest)) = id.split_once('/') else { continue };
+            let Some(pid) = self.resolve_provider_token(prefix) else { continue };
+            let Some(p) = self.providers.get(&pid) else { continue };
+            let routable = p.is_openai_routable();
+            let keyless = self.keyless.contains(&pid);
+            let display_prefix = self.display_prefix(&pid);
+            let model_id = format!("{display_prefix}/{rest}");
+            if !self.models.iter().any(|m| m.id == model_id) {
+                self.models.push(ModelEntry {
+                    id: model_id,
+                    provider: pid.clone(),
+                    upstream_model: rest.to_string(),
+                    regime: Some("recommended".to_string()),
+                    free: true,
+                    keyless,
+                    routable,
+                });
+            }
+            let entry = self.provider_models.entry(pid.clone()).or_default();
+            if !entry.iter().any(|m| m == rest) {
+                entry.push(rest.to_string());
+            }
+            pairs.insert((pid, rest.to_string()));
+        }
+        pairs
     }
 
     pub fn trim_to_allowed(&mut self, allowed: &HashSet<(String, String)>, keep_providers: &HashSet<String>) {

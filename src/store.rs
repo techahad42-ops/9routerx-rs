@@ -340,8 +340,10 @@ impl Store {
         }
 
         let mut cat = Catalog::load(&extras);
+        let recommended: Vec<String> = serde_json::from_str(crate::catalog::RECOMMENDED_JSON).unwrap_or_default();
+        let recommended_pairs = cat.add_recommended(&recommended);
         if self.trim_enabled() {
-            let mut allowed: HashSet<(String, String)> = HashSet::new();
+            let mut allowed: HashSet<(String, String)> = recommended_pairs.clone();
             for combo in cfg.combos.values() {
                 for t in &combo.targets {
                     if let Some((prefix, rest)) = t.split_once('/') {
