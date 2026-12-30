@@ -51,6 +51,27 @@ pub struct Config {
     pub default_combo: Option<String>,
     pub model_aliases: HashMap<String, String>,
     pub hedge_delay_ms: u64,
+    pub vision_enable: bool,
+    pub vision_models: Vec<String>,
+    pub vision_timeout_ms: u64,
+    pub vision_cache: bool,
+    pub vision_capable: Vec<String>,
+}
+
+pub const DEFAULT_VISION_MODELS: &[&str] = &[
+    "ovh/Qwen2.5-VL-72B-Instruct",
+    "kgw/nvidia/nemotron-3.5-super-vl:free",
+    "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+];
+
+fn env_flag(name: &str, default: bool) -> bool {
+    match env::var(name) {
+        Ok(v) => {
+            let v = v.trim().to_ascii_lowercase();
+            !(v == "0" || v == "false" || v == "no" || v == "off")
+        }
+        Err(_) => default,
+    }
 }
 
 pub fn env_provider_key_name(provider_id: &str) -> String {
@@ -155,6 +176,31 @@ impl Config {
             }
         }
 
+        let mut vision_models: Vec<String> = Vec::new();
+        if let Ok(primary) = env::var("ROUTERX_VISION_MODEL") {
+            let primary = primary.trim();
+            if !primary.is_empty() {
+                vision_models.push(primary.to_string());
+            }
+        }
+        if let Ok(fallbacks) = env::var("ROUTERX_VISION_FALLBACKS") {
+            for t in fallbacks.split(',') {
+                let t = t.trim();
+                if !t.is_empty() && !vision_models.iter().any(|v| v == t) {
+                    vision_models.push(t.to_string());
+                }
+            }
+        }
+        if vision_models.is_empty() {
+            vision_models = DEFAULT_VISION_MODELS.iter().map(|s| s.to_string()).collect();
+        }
+        let vision_capable: Vec<String> = env::var("ROUTERX_VISION_CAPABLE_MODELS")
+            .unwrap_or_default()
+            .split(',')
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect();
+
         let default_combo = env::var("ROUTERX_DEFAULT_COMBO")
             .ok()
             .filter(|s| !s.trim().is_empty())
@@ -186,6 +232,11 @@ impl Config {
             default_combo,
             model_aliases,
             hedge_delay_ms: env_parse("ROUTERX_HEDGE_DELAY_MS").unwrap_or(300),
+            vision_enable: env_flag("ROUTERX_VISION_ENABLE", true),
+            vision_models,
+            vision_timeout_ms: env_parse("ROUTERX_VISION_TIMEOUT_MS").unwrap_or(30_000),
+            vision_cache: env_flag("ROUTERX_VISION_CACHE", true),
+            vision_capable,
         }
     }
 }

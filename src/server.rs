@@ -127,6 +127,13 @@ async fn health(State(st): State<AppState>) -> Response {
             "providerModelEntries": provider_models,
             "combos": config.combos.len(),
             "authRequired": !config.api_keys.is_empty(),
+            "vision": {
+                "enabled": config.vision_enable,
+                "models": config.vision_models,
+                "aliases": crate::vision::VISION_ALIASES,
+                "timeoutMs": config.vision_timeout_ms,
+                "cache": config.vision_cache,
+            },
         }),
     )
 }

@@ -211,6 +211,43 @@ The router serves a single self-contained dashboard at `GET /` (also `/ui`), emb
 - **Backup import:** upload a 9routerx backup JSON (or set `ROUTERX_BACKUP_FILE`) to merge provider
   connections, model locks, custom models, combos and gateway keys into the store.
 
+### Vision routing (`src/vision.rs`)
+
+Every image sent to a text-only model is transparently converted into a vision description before
+the request is forwarded, so all text models behave as if they had vision.
+
+- **Detection:** `POST /v1/chat/completions` content parts `image_url` / `input_image` (string or
+  `{url}`) and `POST /v1/messages` `image` blocks (base64 or url, converted to OpenAI parts) are
+  detected anywhere in `messages`.
+- **Known vision-capable targets** (matched against the upstream model id: `-vl`, `vision`, `omni`,
+  `gpt-4o/4.1/5`, `claude-3/4`, `gemini`, `llava`, `pixtral`, `internvl`, `llama-4`, `grok-4`, plus
+  any `ROUTERX_VISION_CAPABLE_MODELS` substrings) receive the request unchanged
+  (`x-routerx-vision: passthrough`).
+- **Otherwise** each image is sent to the vision model chain with the conversation text as context
+  and a prompt asking for verbatim OCR, layout, UI elements with approximate coordinates, charts and
+  code. Each image part is replaced with `{"type":"text","text":"[vision: ...]"}` and the request is
+  forwarded to the original (combo) target (`x-routerx-vision: rewritten`). Responses carry
+  `x-routerx-vision`, `x-routerx-vision-images`, `x-routerx-vision-model` and, when relevant,
+  `x-routerx-vision-cache: hit` and `x-routerx-vision-error`.
+- **Direct vision route:** model ids `vision` and `blood-vision` bypass rewriting and route straight
+  to the vision model chain (fallback across the configured vision models), for computer-use agents
+  such as Blood that post a screenshot and expect text actions. Both appear in `/v1/models`.
+- **Fail-open policy:** if every vision model fails, times out, or returns an empty description the
+  request is forwarded **unchanged** to the original model and marked
+  `x-routerx-vision: failed-open` (per-image partial failures: `partial`). Mixed requests continue to
+  serve rather than erroring; the error text is in `x-routerx-vision-error`. Timeouts are governed by
+  `ROUTERX_VISION_TIMEOUT_MS`.
+- **Cache:** successful descriptions are cached in memory keyed by SHA-256 of the image URL/data for
+  24 h (max 256 entries), so repeated screenshots skip the vision call.
+- **Observability:** `/health` exposes the vision config (`vision.enabled/models/aliases/...`);
+  `/api/stats` reports `vision.{calls,descriptions,failures,cacheHits,rewrites}`.
+
+`ROUTERX_VISION_MODEL` (primary) and `ROUTERX_VISION_FALLBACKS` (comma list) name targets in the
+same `provider/model` form used by combos, e.g. `ovh/Qwen2.5-VL-72B-Instruct`. Defaults are
+`ovh/Qwen2.5-VL-72B-Instruct`, `kgw/nvidia/nemotron-3.5-super-vl:free`,
+`nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (first live-verified; the NVIDIA pair was scoring
+503 `content safety screening` at deploy time and acts as fallback).
+
 ### Environment
 
 | Variable | Default | Purpose |
@@ -218,6 +255,13 @@ The router serves a single self-contained dashboard at `GET /` (also `/ui`), emb
 | `ROUTERX_ADMIN_PASSWORD` | `103258` | Dashboard login password |
 | `ROUTERX_DATA_DIR` | `/data` | Where `state.json` (keys, providers, tokens, combos) is persisted |
 | `ROUTERX_MODEL_SCOPE` | `combos` | `combos` trims `/v1/models` to combo + custom models; `all` disables trimming |
+| `ROUTERX_VISION_ENABLE` | `true` | Master switch for the vision routing layer (`0/false/off` disables) |
+| `ROUTERX_VISION_MODEL` | `ovh/Qwen2.5-VL-72B-Instruct` | Primary vision model |
+| `ROUTERX_VISION_FALLBACKS` | `kgw/nvidia/nemotron-3.5-super-vl:free,nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | Comma list of fallback vision models |
+| `ROUTERX_VISION_TIMEOUT_MS` | `30000` | Per-vision-model call timeout |
+| `ROUTERX_VISION_CACHE` | `true` | Cache descriptions keyed by image hash |
+| `ROUTERX_VISION_CAPABLE_MODELS` | (empty) | Extra model-id substrings treated as vision-capable |
+| `ROUTERX_PUBLIC_URL` | derived from request Host | Public base URL used for OAuth redirect/callback links |
 
 ### Persistence on Railway
 
@@ -235,6 +279,10 @@ minimax-code-global, minimax (API key), freebuff, glm (Z.ai GLM). Tokens are sto
 `state.json` and refreshed in the background every 60 s. Cline/clinepass treat the `?code=` value
 from app.cline.bot as a base64url token bundle and decode it locally (paste the callback URL).
 `POST /api/admin/oauth/fetch-models` pulls the provider's free model list on login.
+`minimax` is an API-key connection (no OAuth); `start` returns an explanatory no-op. OpenRouter PKCE
+redirects back to `/callback` and the dashboard completes the exchange automatically. CodeBuddy
+International calls `www.codebuddy.ai`; override its host with `ROUTERX_CODEBUDDY_INTL_BASE` if a
+deployment cannot reach it.
 
 ### Target testing
 

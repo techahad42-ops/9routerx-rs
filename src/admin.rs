@@ -179,6 +179,13 @@ pub async fn overview(State(st): State<AppState>, headers: HeaderMap) -> Respons
             "persistent": !ephemeral_dir && writable && !data_dir.is_empty(),
             "ephemeral": ephemeral_dir,
             "modelScope": s.model_scope,
+            "vision": {
+                "enabled": config.vision_enable,
+                "models": config.vision_models,
+                "aliases": crate::vision::VISION_ALIASES,
+                "timeoutMs": config.vision_timeout_ms,
+                "cache": config.vision_cache,
+            },
         }),
     )
 }
@@ -324,6 +331,21 @@ pub async fn admin_models(State(st): State<AppState>, headers: HeaderMap) -> Res
                 "routable": true,
                 "combo": true,
             }));
+        }
+        if config.vision_enable {
+            for name in crate::vision::VISION_ALIASES {
+                data.push(json!({
+                    "id": name,
+                    "object": "model",
+                    "owned_by": "vision",
+                    "provider": "vision",
+                    "free": true,
+                    "keyless": false,
+                    "routable": true,
+                    "vision": true,
+                    "targets": config.vision_models,
+                }));
+            }
         }
     }
     value["combos"] = json!(config.combos.keys().cloned().collect::<Vec<_>>());

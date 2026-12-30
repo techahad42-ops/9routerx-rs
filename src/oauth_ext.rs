@@ -131,20 +131,33 @@ async fn post_raw(
     content_type: &str,
     headers: &[(String, String)],
 ) -> Result<(u16, Value), String> {
-    let mut req = client
-        .post(url)
-        .timeout(Duration::from_secs(15))
-        .header("Content-Type", content_type)
-        .header("Accept", "application/json")
-        .body(body);
-    for (k, v) in headers {
-        req = req.header(k.as_str(), v.as_str());
+    let mut last_err = String::new();
+    for attempt in 0..2 {
+        let mut req = client
+            .post(url)
+            .timeout(Duration::from_secs(20))
+            .header("Content-Type", content_type)
+            .header("Accept", "application/json")
+            .body(body.clone());
+        for (k, v) in headers {
+            req = req.header(k.as_str(), v.as_str());
+        }
+        match req.send().await {
+            Ok(resp) => {
+                let status = resp.status().as_u16();
+                let text = resp.text().await.unwrap_or_default();
+                let v = serde_json::from_str(&text).unwrap_or_else(|_| json!({"_raw": text.chars().take(300).collect::<String>()}));
+                return Ok((status, v));
+            }
+            Err(e) => {
+                last_err = format!("request failed: {e}");
+                if attempt == 0 {
+                    tokio::time::sleep(Duration::from_millis(600)).await;
+                }
+            }
+        }
     }
-    let resp = req.send().await.map_err(|e| format!("request failed: {e}"))?;
-    let status = resp.status().as_u16();
-    let text = resp.text().await.unwrap_or_default();
-    let v = serde_json::from_str(&text).unwrap_or_else(|_| json!({"_raw": text.chars().take(300).collect::<String>()}));
-    Ok((status, v))
+    Err(last_err)
 }
 
 async fn post_json(
@@ -207,8 +220,15 @@ fn codebuddy_headers(provider: &str) -> Vec<(String, String)> {
     ]
 }
 
-fn codebuddy_base(provider: &str) -> &'static str {
-    if provider == "codebuddy-cn" { "https://copilot.tencent.com" } else { "https://www.codebuddy.ai" }
+fn codebuddy_base(provider: &str) -> String {
+    if provider == "codebuddy-cn" {
+        return "https://copilot.tencent.com".to_string();
+    }
+    std::env::var("ROUTERX_CODEBUDDY_INTL_BASE")
+        .ok()
+        .map(|s| s.trim().trim_end_matches('/').to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "https://www.codebuddy.ai".to_string())
 }
 
 fn minimax_account_base(provider: &str) -> &'static str {
@@ -494,13 +514,18 @@ pub async fn start(State(st): State<AppState>, headers: HeaderMap, Json(body): J
         "minimax-code" | "minimax-code-global" => minimax_start(&st, &provider).await,
         "opencode-zen" | "opencode-go" => opencode_start(&st, &provider).await,
         "freebuff" => freebuff_start(&st).await,
-        "cline" | "clinepass" => cline_start(&st, &provider, &redirect, &body).await,
-        "openrouter" => openrouter_start(&st, &redirect).await,
+        "cline" | "clinepass" => cline_start(&st, &provider, &redirect, &body, &headers).await,
+        "openrouter" => openrouter_start(&st, &redirect, &headers).await,
         "glm" | "zai" | "glm-global" | "zcode" => glm_start(&st).await,
         "opencode" | "kilo-gateway" => json_response(
             StatusCode::OK,
             json!({"ok": true, "provider": provider, "flow": "keyless", "connected": true,
                    "instructions": "This provider needs no login; fetch its free models to enable it."}),
+        ),
+        "minimax" => json_response(
+            StatusCode::OK,
+            json!({"ok": true, "provider": "minimax", "flow": "apikey", "connected": false,
+                   "instructions": "MiniMax uses an API key: paste it with the Set API key button (stored as a provider connection)."}),
         ),
         _ => ok_fail(format!("unsupported oauth provider '{provider}'")),
     }
@@ -699,7 +724,7 @@ async fn freebuff_start(st: &AppState) -> Response {
     )
 }
 
-async fn cline_start(st: &AppState, provider: &str, redirect: &str, body: &Value) -> Response {
+async fn cline_start(st: &AppState, provider: &str, redirect: &str, body: &Value, headers: &HeaderMap) -> Response {
     let verifier = random_b64url(48);
     let challenge = sha256_b64url(&verifier);
     let state_val = body
@@ -709,7 +734,7 @@ async fn cline_start(st: &AppState, provider: &str, redirect: &str, body: &Value
         .map(|s| s.to_string())
         .unwrap_or_else(|| random_b64url(24));
     let redirect_uri = if redirect.is_empty() {
-        public_base(body) + "/api/admin/oauth/callback/" + provider
+        public_base(body, headers) + "/api/admin/oauth/callback/" + provider
     } else {
         redirect.to_string()
     };
@@ -731,22 +756,49 @@ async fn cline_start(st: &AppState, provider: &str, redirect: &str, body: &Value
     )
 }
 
-fn public_base(body: &Value) -> String {
-    body.get("publicBaseUrl")
+fn public_base(body: &Value, headers: &HeaderMap) -> String {
+    if let Some(base) = body
+        .get("publicBaseUrl")
         .and_then(|v| v.as_str())
         .map(|s| s.trim_end_matches('/').to_string())
         .filter(|s| !s.is_empty())
-        .or_else(|| std::env::var("ROUTERX_PUBLIC_URL").ok().map(|s| s.trim_end_matches('/').to_string()))
+    {
+        return base;
+    }
+    if let Some(base) = std::env::var("ROUTERX_PUBLIC_URL")
+        .ok()
+        .map(|s| s.trim_end_matches('/').to_string())
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "http://127.0.0.1:20128".to_string())
+    {
+        return base;
+    }
+    let host = headers
+        .get("x-forwarded-host")
+        .or_else(|| headers.get("host"))
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.split(',').next().unwrap_or("").trim().to_string())
+        .filter(|s| !s.is_empty());
+    if let Some(host) = host {
+        let proto = headers
+            .get("x-forwarded-proto")
+            .and_then(|v| v.to_str().ok())
+            .map(|s| s.split(',').next().unwrap_or("").trim().to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "http".to_string());
+        return format!("{proto}://{host}");
+    }
+    "http://127.0.0.1:20128".to_string()
 }
 
-async fn openrouter_start(st: &AppState, redirect: &str) -> Response {
+async fn openrouter_start(st: &AppState, redirect: &str, headers: &HeaderMap) -> Response {
     let verifier = pkce_verifier();
     let challenge = sha256_b64url(&verifier);
     let state_val = random_b64url(24);
     let redirect_uri = if redirect.is_empty() {
-        format!("{}/api/admin/oauth/callback/openrouter", public_base(&json!({})))
+        format!(
+            "{}/api/admin/oauth/callback/openrouter",
+            public_base(&json!({}), headers)
+        )
     } else {
         redirect.to_string()
     };

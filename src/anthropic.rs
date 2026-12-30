@@ -620,18 +620,25 @@ pub async fn messages(
         .trim()
         .to_string();
     let stream = body.get("stream").and_then(|v| v.as_bool()).unwrap_or(false);
-    let catalog = st.cat();
-    let config = st.cfg();
-    if config.log_requests {
-        eprintln!("[req] POST /v1/messages model={} stream={}", model, stream);
-    }
-    let openai_body = match to_openai_request(&body) {
+    let mut openai_body = match to_openai_request(&body) {
         Ok(b) => b,
         Err(e) => {
             st.stats.record_error();
             return anthropic_error(StatusCode::BAD_REQUEST, &e, "invalid_request_error");
         }
     };
+    let prep = crate::vision::prepare_chat(&st, &model, &mut openai_body).await;
+    let mut resp = messages_core(st, model, stream, openai_body).await;
+    crate::vision::apply_headers(&mut resp, &prep);
+    resp
+}
+
+async fn messages_core(st: AppState, model: String, stream: bool, openai_body: Value) -> Response {
+    let catalog = st.cat();
+    let config = st.cfg();
+    if config.log_requests {
+        eprintln!("[req] POST /v1/messages model={} stream={}", model, stream);
+    }
     let route = match routing::resolve(&model, &catalog, &config) {
         Ok(r) => r,
         Err(e) => {

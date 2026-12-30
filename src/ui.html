@@ -181,6 +181,7 @@ tbody tr:hover{background:#131a22}
     <div class="kpi"><div class="label">Free models</div><div class="value" id="kpiFree">—</div><div class="sub">zero-cost routes</div></div>
     <div class="kpi"><div class="label">Keyless</div><div class="value" id="kpiKeyless">—</div><div class="sub">no upstream key</div></div>
     <div class="kpi"><div class="label">Combos</div><div class="value" id="kpiCombos">—</div><div class="sub">failover chains</div></div>
+    <div class="kpi"><div class="label">Vision</div><div class="value" id="kpiVision">—</div><div class="sub" id="kpiVisionSub">auto vision routing</div></div>
     <div class="kpi"><div class="label">Gateway keys</div><div class="value" id="kpiKeys">—</div><div class="sub">active bearer keys</div></div>
   </section>
 
@@ -251,6 +252,7 @@ tbody tr:hover{background:#131a22}
         <button class="chip" data-filter="free">Free</button>
         <button class="chip" data-filter="keyless">Keyless</button>
         <button class="chip" data-filter="combo">Combos</button>
+        <button class="chip" data-filter="vision">Vision</button>
         <button class="btn small" id="modelsReload">Reload</button>
       </div>
       <div class="hint" id="modelsCount" style="margin-bottom:8px"></div>
@@ -498,6 +500,7 @@ tbody tr:hover{background:#131a22}
       $("kpiFree").textContent=fmt(o.freeModels);
       $("kpiKeyless").textContent=fmt(o.keylessModels);
       $("kpiCombos").textContent=fmt(o.combos);
+      if(o.vision){$("kpiVision").textContent=o.vision.enabled?"on":"off";$("kpiVisionSub").textContent=(o.vision.models||[])[0]||"no vision model";}
       $("persistPill").textContent=o.persistent?("saved: "+o.dataDir):("ephemeral: "+(o.dataDir||"in-memory")+" (no volume)");
       $("persistPill").title="State file: "+o.dataDir+"/state.json";
     }catch(e){
@@ -538,6 +541,7 @@ tbody tr:hover{background:#131a22}
       if(f==="free"&&!m.free)return false;
       if(f==="keyless"&&!m.keyless)return false;
       if(f==="combo"&&!m.combo)return false;
+      if(f==="vision"&&!m.vision)return false;
       if(q){var hay=((m.id||"")+" "+(m.provider||"")+" "+(m.root||"")+" "+(m.owned_by||"")).toLowerCase();if(hay.indexOf(q)===-1)return false;}
       return true;
     });
@@ -555,6 +559,7 @@ tbody tr:hover{background:#131a22}
       $("modelsBody").innerHTML=slice.map(function(m){
         var tags="";
         if(m.combo)tags+='<span class="tag combo">combo</span> ';
+        if(m.vision)tags+='<span class="tag oauth">vision</span> ';
         if(m.free)tags+='<span class="tag free">free</span> ';
         if(m.keyless)tags+='<span class="tag keyless">keyless</span> ';
         if(m.alias)tags+='<span class="tag">alias</span> ';

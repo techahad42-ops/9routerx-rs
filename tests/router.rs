@@ -147,9 +147,27 @@ async fn mock_embed(State(s): State<MockState>, headers: HeaderMap, Json(body): 
     .into_response()
 }
 
+async fn mock_vision(State(s): State<MockState>, headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    record(&s, &headers, &body);
+    Json(json!({
+        "id": "chatcmpl-vision",
+        "object": "chat.completion",
+        "created": 1798700000,
+        "model": "vision-model",
+        "choices": [{
+            "index": 0,
+            "message": {"role": "assistant", "content": "OCR: HELLO 42; red square at (40,180)"},
+            "finish_reason": "stop"
+        }],
+        "usage": {"prompt_tokens": 10, "completion_tokens": 5}
+    }))
+    .into_response()
+}
+
 fn mock_router() -> (Router, MockState) {
     let state = MockState::default();
     let router = Router::new()
+        .route("/vision", post(mock_vision))
         .route("/ok", post(mock_ok))
         .route("/fail", post(mock_fail))
         .route("/ratelimit", post(mock_ratelimit))
@@ -197,6 +215,15 @@ async fn harness_full(
     api_keys: Vec<String>,
     model_aliases: HashMap<String, String>,
 ) -> Harness {
+    harness_vision(combos, api_keys, model_aliases, vec!["mock_vision/vision-model".to_string()]).await
+}
+
+async fn harness_vision(
+    combos: HashMap<String, ComboConfig>,
+    api_keys: Vec<String>,
+    model_aliases: HashMap<String, String>,
+    vision_models: Vec<String>,
+) -> Harness {
     let (mock, mock_state) = mock_router();
     let mock_base = spawn(mock).await;
     let mut keyed = extra("mock_keyed", format!("{mock_base}/ok"), "keyed-model");
@@ -219,6 +246,9 @@ async fn harness_full(
         keyed,
         extra("mock_slow", format!("{mock_base}/slow"), "slow-model"),
         extra("mock_embed", format!("{mock_base}/v1/chat/completions"), "embed-model"),
+        extra("mock_vision", format!("{mock_base}/vision"), "vision-model"),
+        extra("mock_vl", format!("{mock_base}/ok"), "qwen2.5-vl-72b"),
+        extra("mock_toolvl", format!("{mock_base}/tool"), "tool-vl"),
     ];
     let catalog = Catalog::load(&extras);
     let config = Config {
@@ -239,6 +269,11 @@ async fn harness_full(
         default_combo: None,
         model_aliases,
         hedge_delay_ms: 300,
+        vision_enable: true,
+        vision_models,
+        vision_timeout_ms: 5000,
+        vision_cache: true,
+        vision_capable: vec![],
     };
     let state = AppState::new(config, catalog);
     let app = server::router(state).fallback(server::fallback);
@@ -316,6 +351,11 @@ fn routing_resolves_provider_prefix_and_combo_fallback() {
         default_combo: None,
         model_aliases: HashMap::new(),
         hedge_delay_ms: 300,
+        vision_enable: true,
+        vision_models: vec!["mock_vision/vision-model".to_string()],
+        vision_timeout_ms: 5000,
+        vision_cache: true,
+        vision_capable: vec![],
     };
     let r = routerx_rs::routing::resolve("oc/big-pickle", &catalog, &config).unwrap();
     assert_eq!(r.targets[0].provider, "opencode");
@@ -482,7 +522,7 @@ async fn anthropic_non_stream_translation_with_tools() {
         .client
         .post(format!("{}/v1/messages", h.base))
         .json(&json!({
-            "model": "mock_tool/tool-model",
+            "model": "mock_toolvl/tool-vl",
             "max_tokens": 256,
             "system": "You are helpful.",
             "messages": [{
@@ -502,11 +542,12 @@ async fn anthropic_non_stream_translation_with_tools() {
         .await
         .unwrap();
     assert_eq!(resp.status(), 200);
-    assert_eq!(resp.headers().get("x-routerx-provider").unwrap(), "mock_tool");
+    assert_eq!(resp.headers().get("x-routerx-provider").unwrap(), "mock_toolvl");
+    assert_eq!(resp.headers().get("x-routerx-vision").unwrap(), "passthrough");
     let body: Value = resp.json().await.unwrap();
     assert_eq!(body["type"], "message");
     assert_eq!(body["role"], "assistant");
-    assert_eq!(body["model"], "mock_tool/tool-model");
+    assert_eq!(body["model"], "mock_toolvl/tool-vl");
     assert_eq!(body["stop_reason"], "tool_use");
     assert_eq!(body["usage"]["input_tokens"], 21);
     assert_eq!(body["usage"]["output_tokens"], 9);
@@ -522,7 +563,7 @@ async fn anthropic_non_stream_translation_with_tools() {
 
     let captured = h.captured.lock().unwrap().clone();
     let upstream = &captured[0].0;
-    assert_eq!(upstream["model"], "tool-model");
+    assert_eq!(upstream["model"], "tool-vl");
     assert_eq!(upstream["max_tokens"], 256);
     assert_eq!(upstream["messages"][0]["role"], "system");
     assert_eq!(upstream["messages"][0]["content"], "You are helpful.");
@@ -966,6 +1007,11 @@ fn backup_import_wires_keys_combos_models_and_gateway_key() {
         default_combo: None,
         model_aliases: HashMap::new(),
         hedge_delay_ms: 300,
+        vision_enable: true,
+        vision_models: vec!["mock_vision/vision-model".to_string()],
+        vision_timeout_ms: 5000,
+        vision_cache: true,
+        vision_capable: vec![],
     };
     config.apply_backup(backup_data);
     assert_eq!(config.api_keys, vec!["sk-backup-gateway".to_string()]);
@@ -978,4 +1024,210 @@ fn backup_import_wires_keys_combos_models_and_gateway_key() {
     assert_eq!(route.targets[1].provider, "kilocode");
     assert_eq!(route.targets[2].provider, "nvidia");
     let _ = std::fs::remove_file(&path);
+}
+
+const TEST_IMAGE: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+#[tokio::test]
+async fn vision_rewrites_images_for_text_models_and_caches() {
+    let h = harness(HashMap::new(), vec![]).await;
+    let payload = json!({
+        "model": "mock_ok/ok-model",
+        "messages": [{"role": "user", "content": [
+            {"type": "text", "text": "What is the text in this screenshot?"},
+            {"type": "image_url", "image_url": {"url": TEST_IMAGE}}
+        ]}]
+    });
+    let resp = h
+        .client
+        .post(format!("{}/v1/chat/completions", h.base))
+        .json(&payload)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), 200);
+    assert_eq!(resp.headers().get("x-routerx-vision").unwrap(), "rewritten");
+    assert_eq!(resp.headers().get("x-routerx-vision-images").unwrap(), "1");
+    assert!(resp
+        .headers()
+        .get("x-routerx-vision-model")
+        .unwrap()
+        .to_str()
+        .unwrap()
+        .contains("mock_vision/vision-model"));
+    let _: Value = resp.json().await.unwrap();
+
+    let captured = h.captured.lock().unwrap().clone();
+    let text_call = captured
+        .iter()
+        .find(|(b, _)| b["model"] == "ok-model")
+        .expect("text upstream call");
+    let parts = text_call.0["messages"][0]["content"].as_array().unwrap();
+    let joined = parts
+        .iter()
+        .filter_map(|p| p.get("text").and_then(|t| t.as_str()))
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(joined.contains("[vision: OCR: HELLO 42"), "rewritten text: {joined}");
+    assert!(!parts.iter().any(|p| p["type"] == "image_url"));
+    let vision_call = captured
+        .iter()
+        .find(|(b, _)| b["model"] == "vision-model")
+        .expect("vision upstream call");
+    let vparts = vision_call.0["messages"][0]["content"].as_array().unwrap();
+    assert!(vparts
+        .iter()
+        .any(|p| p["type"] == "image_url" && p["image_url"]["url"] == TEST_IMAGE));
+
+    let before = captured
+        .iter()
+        .filter(|(b, _)| b["model"] == "vision-model")
+        .count();
+    let resp2 = h
+        .client
+        .post(format!("{}/v1/chat/completions", h.base))
+        .json(&payload)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(resp2.status(), 200);
+    assert_eq!(resp2.headers().get("x-routerx-vision").unwrap(), "rewritten");
+    let after = h
+        .captured
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|(b, _)| b["model"] == "vision-model")
+        .count();
+    assert_eq!(before, after, "second call should be served from the vision cache");
+}
+
+#[tokio::test]
+async fn vision_passthrough_for_vision_capable_model() {
+    let h = harness(HashMap::new(), vec![]).await;
+    let resp = h
+        .client
+        .post(format!("{}/v1/chat/completions", h.base))
+        .json(&json!({
+            "model": "mock_vl/qwen2.5-vl-72b",
+            "messages": [{"role": "user", "content": [
+                {"type": "image_url", "image_url": {"url": TEST_IMAGE}},
+                {"type": "text", "text": "describe"}
+            ]}]
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), 200);
+    assert_eq!(resp.headers().get("x-routerx-vision").unwrap(), "passthrough");
+    let _: Value = resp.json().await.unwrap();
+    let captured = h.captured.lock().unwrap().clone();
+    assert_eq!(captured.len(), 1, "no vision call should happen");
+    assert!(captured[0].0["messages"][0]["content"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|p| p["type"] == "image_url"));
+}
+
+#[tokio::test]
+async fn vision_alias_routes_directly_to_vision_model() {
+    let h = harness(HashMap::new(), vec![]).await;
+    for alias in ["vision", "blood-vision"] {
+        let resp = h
+            .client
+            .post(format!("{}/v1/chat/completions", h.base))
+            .json(&json!({
+                "model": alias,
+                "messages": [{"role": "user", "content": [
+                    {"type": "image_url", "image_url": {"url": TEST_IMAGE}},
+                    {"type": "text", "text": "click the red button"}
+                ]}]
+            }))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), 200, "alias {alias}");
+        assert_eq!(resp.headers().get("x-routerx-vision").unwrap(), "direct");
+        assert_eq!(resp.headers().get("x-routerx-provider").unwrap(), "mock_vision");
+        let body: Value = resp.json().await.unwrap();
+        assert_eq!(body["choices"][0]["message"]["content"], "OCR: HELLO 42; red square at (40,180)");
+    }
+    let captured = h.captured.lock().unwrap().clone();
+    assert_eq!(captured.len(), 2);
+    assert!(captured[0].0["messages"][0]["content"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|p| p["type"] == "image_url" && p["image_url"]["url"] == TEST_IMAGE));
+}
+
+#[tokio::test]
+async fn vision_fails_open_when_vision_upstream_fails() {
+    let h = harness_vision(
+        HashMap::new(),
+        vec![],
+        HashMap::new(),
+        vec!["mock_fail/fail-model".to_string()],
+    )
+    .await;
+    let resp = h
+        .client
+        .post(format!("{}/v1/chat/completions", h.base))
+        .json(&json!({
+            "model": "mock_ok/ok-model",
+            "messages": [{"role": "user", "content": [
+                {"type": "image_url", "image_url": {"url": TEST_IMAGE}},
+                {"type": "text", "text": "describe"}
+            ]}]
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), 200);
+    assert_eq!(resp.headers().get("x-routerx-vision").unwrap(), "failed-open");
+    let _: Value = resp.json().await.unwrap();
+    let captured = h.captured.lock().unwrap().clone();
+    let text_call = captured
+        .iter()
+        .find(|(b, _)| b["model"] == "ok-model")
+        .expect("text call forwarded unchanged");
+    assert!(text_call.0["messages"][0]["content"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|p| p["type"] == "image_url"));
+}
+
+#[tokio::test]
+async fn anthropic_messages_image_blocks_are_rewritten() {
+    let h = harness(HashMap::new(), vec![]).await;
+    let resp = h
+        .client
+        .post(format!("{}/v1/messages", h.base))
+        .json(&json!({
+            "model": "mock_ok/ok-model",
+            "max_tokens": 64,
+            "messages": [{"role": "user", "content": [
+                {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "iVBORw0KGgo="}},
+                {"type": "text", "text": "what does this show?"}
+            ]}]
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), 200);
+    assert_eq!(resp.headers().get("x-routerx-vision").unwrap(), "rewritten");
+    let _: Value = resp.json().await.unwrap();
+    let captured = h.captured.lock().unwrap().clone();
+    let text_call = captured
+        .iter()
+        .find(|(b, _)| b["model"] == "ok-model")
+        .expect("anthropic text upstream call");
+    let parts = text_call.0["messages"][0]["content"].as_array().unwrap();
+    assert!(parts
+        .iter()
+        .filter_map(|p| p.get("text").and_then(|t| t.as_str()))
+        .any(|t| t.contains("[vision: OCR: HELLO 42")));
+    assert!(!parts.iter().any(|p| p["type"] == "image_url"));
 }

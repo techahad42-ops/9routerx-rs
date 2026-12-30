@@ -67,6 +67,24 @@ pub async fn models(State(st): State<AppState>, headers: HeaderMap, Query(q): Qu
                 "alias": true,
             }));
         }
+        for name in crate::vision::VISION_ALIASES {
+            if let Some(pid) = q.provider.as_deref() {
+                if pid != "vision" && pid != *name {
+                    continue;
+                }
+            }
+            if config.vision_enable {
+                data.push(json!({
+                    "id": name,
+                    "object": "model",
+                    "owned_by": "vision",
+                    "provider": "vision",
+                    "routable": true,
+                    "vision": true,
+                    "targets": config.vision_models,
+                }));
+            }
+        }
     }
     json_response(StatusCode::OK, value)
 }
@@ -94,6 +112,13 @@ pub async fn model_by_id(
         return json_response(
             StatusCode::OK,
             json!({"id": id, "object": "model", "owned_by": "alias", "provider": "alias", "target": target}),
+        );
+    }
+    if crate::vision::is_vision_alias(&id) && config.vision_enable {
+        return json_response(
+            StatusCode::OK,
+            json!({"id": id, "object": "model", "owned_by": "vision", "provider": "vision",
+                   "vision": true, "targets": config.vision_models}),
         );
     }
     openai_error(
@@ -199,7 +224,7 @@ async fn non_stream_response(
 pub async fn chat_completions(
     State(st): State<AppState>,
     headers: HeaderMap,
-    Json(body): Json<Value>,
+    Json(mut body): Json<Value>,
 ) -> Response {
     st.stats.record_request();
     if let Err(resp) = auth::check(&st, &headers) {
@@ -215,6 +240,19 @@ pub async fn chat_completions(
             "invalid_body",
         );
     }
+    let model = body
+        .get("model")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    let prep = crate::vision::prepare_chat(&st, &model, &mut body).await;
+    let mut resp = chat_completions_core(st, body).await;
+    crate::vision::apply_headers(&mut resp, &prep);
+    resp
+}
+
+async fn chat_completions_core(st: AppState, body: Value) -> Response {
     let model = body
         .get("model")
         .and_then(|v| v.as_str())

@@ -20,6 +20,7 @@ pub struct AppState {
     pub stats: Arc<Stats>,
     pub combo_rr: Arc<Mutex<HashMap<String, usize>>>,
     pub rate: Arc<Mutex<HashMap<String, RateWindow>>>,
+    pub vision_cache: Arc<Mutex<HashMap<String, crate::vision::VisionCacheEntry>>>,
     pub started: Instant,
 }
 
@@ -46,6 +47,11 @@ pub struct Stats {
     pub failovers: AtomicU64,
     pub prompt_tokens: AtomicU64,
     pub completion_tokens: AtomicU64,
+    pub vision_calls: AtomicU64,
+    pub vision_descriptions: AtomicU64,
+    pub vision_failures: AtomicU64,
+    pub vision_cache_hits: AtomicU64,
+    pub vision_rewrites: AtomicU64,
     pub providers: Mutex<HashMap<String, ProviderStats>>,
 }
 
@@ -100,6 +106,13 @@ impl Stats {
             "failovers": self.failovers.load(Ordering::Relaxed),
             "promptTokens": self.prompt_tokens.load(Ordering::Relaxed),
             "completionTokens": self.completion_tokens.load(Ordering::Relaxed),
+            "vision": {
+                "calls": self.vision_calls.load(Ordering::Relaxed),
+                "descriptions": self.vision_descriptions.load(Ordering::Relaxed),
+                "failures": self.vision_failures.load(Ordering::Relaxed),
+                "cacheHits": self.vision_cache_hits.load(Ordering::Relaxed),
+                "rewrites": self.vision_rewrites.load(Ordering::Relaxed),
+            },
             "providers": Value::Object(p),
         })
     }
@@ -140,6 +153,7 @@ impl AppState {
             stats: Arc::new(Stats::default()),
             combo_rr: Arc::new(Mutex::new(HashMap::new())),
             rate: Arc::new(Mutex::new(HashMap::new())),
+            vision_cache: Arc::new(Mutex::new(HashMap::new())),
             started: Instant::now(),
         }
     }

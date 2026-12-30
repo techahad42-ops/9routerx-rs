@@ -131,6 +131,21 @@ fn resolve_with_depth(model: &str, catalog: &Catalog, config: &Config, depth: us
         }
     }
 
+    if crate::vision::is_vision_alias(model) {
+        let targets = resolve_targets(&config.vision_models, catalog, config);
+        if targets.is_empty() {
+            return Err(ResolveError::NotFound(format!(
+                "vision alias '{model}' has no routable vision targets configured"
+            )));
+        }
+        return Ok(Route {
+            requested: model.to_string(),
+            combo: Some(model.to_string()),
+            strategy: "fallback".to_string(),
+            targets,
+        });
+    }
+
     if let Some(combo) = config.combos.get(model) {
         let mut targets = Vec::new();
         for t in &combo.targets {
@@ -200,6 +215,22 @@ fn resolve_with_depth(model: &str, catalog: &Catalog, config: &Config, depth: us
         strategy: "fallback".to_string(),
         targets: vec![target],
     })
+}
+
+pub fn resolve_targets(tokens: &[String], catalog: &Catalog, config: &Config) -> Vec<Target> {
+    let mut out = Vec::new();
+    for t in tokens {
+        match single_target(t, catalog, config) {
+            Ok(target) => {
+                if !out.contains(&target) {
+                    out.push(target);
+                }
+            }
+            Err(ResolveError::NotRoutable { .. }) => continue,
+            Err(_) => continue,
+        }
+    }
+    out
 }
 
 pub fn order_targets(

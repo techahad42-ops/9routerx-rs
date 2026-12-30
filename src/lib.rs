@@ -9,6 +9,7 @@ pub mod routing;
 pub mod server;
 pub mod state;
 pub mod upstream;
+pub mod vision;
 pub mod store;
 pub mod admin;
 pub mod oauth;
