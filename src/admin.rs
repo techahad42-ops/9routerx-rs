@@ -159,6 +159,8 @@ pub async fn overview(State(st): State<AppState>, headers: HeaderMap) -> Respons
     let state_path = s.state_path();
     let data_dir = s.data_dir.display().to_string();
     let writable = data_dir.is_empty() || std::fs::metadata(&s.data_dir).map(|m| !m.permissions().readonly()).unwrap_or(false);
+    let tmp = std::env::temp_dir();
+    let ephemeral_dir = data_dir.is_empty() || s.data_dir.starts_with(&tmp) || tmp.starts_with(&s.data_dir);
     json_response(
         StatusCode::OK,
         json!({
@@ -174,7 +176,8 @@ pub async fn overview(State(st): State<AppState>, headers: HeaderMap) -> Respons
             "dataDir": data_dir,
             "dataDirWritable": writable,
             "stateFileExists": state_path.exists(),
-            "persistent": !data_dir.is_empty() && state_path.exists() && writable,
+            "persistent": !ephemeral_dir && writable && !data_dir.is_empty(),
+            "ephemeral": ephemeral_dir,
             "modelScope": s.model_scope,
         }),
     )

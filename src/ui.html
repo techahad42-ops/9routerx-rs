@@ -497,7 +497,7 @@ tbody tr:hover{background:#131a22}
       $("kpiFree").textContent=fmt(o.freeModels);
       $("kpiKeyless").textContent=fmt(o.keylessModels);
       $("kpiCombos").textContent=fmt(o.combos);
-      $("persistPill").textContent=o.persistent?("saved: "+o.dataDir):("in-memory (no writable data dir: "+o.dataDir+")");
+      $("persistPill").textContent=o.persistent?("saved: "+o.dataDir):("ephemeral: "+(o.dataDir||"in-memory")+" (no volume)");
       $("persistPill").title="State file: "+o.dataDir+"/state.json";
     }catch(e){
       $("statusDot").className="dot bad";
