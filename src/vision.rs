@@ -14,7 +14,7 @@ pub const VISION_ALIASES: &[&str] = &["vision", "blood-vision"];
 const VISION_CACHE_MAX: usize = 256;
 const VISION_CACHE_TTL_SECS: u64 = 24 * 3600;
 const CONTEXT_MAX_CHARS: usize = 2500;
-const VISION_MAX_TOKENS: u64 = 2000;
+const VISION_MAX_TOKENS: u64 = 3000;
 
 const CAPABILITY_PATTERNS: &[&str] = &[
     "vision",
@@ -40,6 +40,8 @@ const CAPABILITY_PATTERNS: &[&str] = &[
     "llama-4",
     "grok-2-vision",
     "grok-4",
+    "inkling",
+    "qwen4",
 ];
 
 const VISION_PROMPT: &str = "You are the vision module of an LLM router. Describe the attached image exhaustively so a text-only model can answer any follow-up question about it.\nInclude:\n1. Verbatim transcription of ALL visible text (OCR), preserving line breaks, tables and reading order.\n2. Scene, layout, people, objects, colors and spatial relationships.\n3. For screenshots/UI: application or window name, menus, buttons, inputs, labels, icons, states, and approximate coordinates (pixels if the image size is apparent, otherwise percentages of width x height) for every interactive element, plus any visible cursor/selection/focus.\n4. Charts, diagrams or tables: axes, values, legends and trends.\n5. Any code, errors, logs or numbers exactly as shown.\nBe thorough and literal. Output plain text with short section headings and no preamble.";

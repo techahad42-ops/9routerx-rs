@@ -59,7 +59,8 @@ pub struct Config {
 }
 
 pub const DEFAULT_VISION_MODELS: &[&str] = &[
-    "kgw/openrouter/free",
+    "nvidia/thinkingmachines/inkling-2-mini",
+    "nvidia/qwen/qwen4-35b-a3b",
     "ovh/Qwen2.5-VL-72B-Instruct",
     "kgw/particle-ai/particle-1:free",
     "kgw/nvidia/nemotron-3.5-super-vl:free",
