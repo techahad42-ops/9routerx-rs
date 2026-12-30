@@ -226,3 +226,21 @@ volume is attached, so changes made in the dashboard survive redeploys only with
 `/data`: Railway → service `9routerx-rs` → Settings → Volumes → **Add Volume**, mount path `/data`
 (no extra env var needed, the default `ROUTERX_DATA_DIR` is `/data`). Without a volume the dashboard
 warns "in-memory (no writable data dir)" and edits reset on the next deploy.
+
+### OAuth providers (via `src/oauth_ext.rs`)
+
+`/api/admin/oauth/*` exposes 16 flows: kilocode, kilo-gateway, openrouter (PKCE), opencode,
+opencode-zen, opencode-go, cline, clinepass, codebuddy-intl, codebuddy-cn, nous, minimax-code,
+minimax-code-global, minimax (API key), freebuff, glm (Z.ai GLM). Tokens are stored in
+`state.json` and refreshed in the background every 60 s. Cline/clinepass treat the `?code=` value
+from app.cline.bot as a base64url token bundle and decode it locally (paste the callback URL).
+`POST /api/admin/oauth/fetch-models` pulls the provider's free model list on login.
+
+### Target testing
+
+`POST /api/admin/test-model {model, timeoutMs?}` probes one model/target through the router and
+returns `{ok, status, latencyMs, provider, upstreamModel, sample | error}`. The Combos tab's
+**Test models** button runs it over every target and offers "Move working to front".
+
+Verified working models from the MANA-9 probe are embedded in `catalog/recommended_models.json` and
+exposed alongside combo targets in `/v1/models`.
