@@ -1,9 +1,9 @@
 use crate::catalog::Catalog;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::env;
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ComboConfig {
     #[serde(default = "default_strategy")]
     pub strategy: String,

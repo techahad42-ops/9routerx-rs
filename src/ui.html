@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9routerx-rs</title>
+<style>
+:root{
+  --bg:#0b0f14;--panel:#11161d;--panel2:#0e1319;--line:#1f2933;--line2:#2a3542;
+  --text:#e6edf3;--muted:#8b98a5;--accent:#4f9cf9;--accent-dim:#1f3a5f;
+  --ok:#3fb950;--bad:#f85149;--warn:#d29922;--purple:#a371f7;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+code,pre{font-family:var(--mono)}
+.hidden{display:none!important}
+
+/* login */
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(1200px 600px at 50% -10%,#132033 0%,var(--bg) 60%)}
+.login-card{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.login-card h1{margin:0 0 4px;font-size:20px;display:flex;align-items:center;gap:10px}
+.login-card p{margin:0 0 18px;color:var(--muted);font-size:13px}
+.login-card input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);margin-bottom:10px}
+.login-card input:focus{outline:none;border-color:var(--accent)}
+.login-card .btn{width:100%;padding:10px}
+.login-err{color:#ffb3ae;font-size:12.5px;min-height:18px;margin-top:6px}
+.logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#4f9cf9,#7c5cff);display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex:0 0 auto}
+
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 20px;border-bottom:1px solid var(--line);background:rgba(11,15,20,.94);position:sticky;top:0;z-index:20;backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px;font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);font-size:12px;color:var(--muted);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(63,185,80,.15)}
+.dot.bad{background:var(--bad);box-shadow:0 0 0 3px rgba(248,81,73,.15)}
+.dot.warn{background:var(--warn)}
+.spacer{flex:1 1 auto}
+.btn{padding:7px 12px;border-radius:7px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;font-size:13px;transition:background .12s,border-color .12s}
+.btn:hover{background:#18202a;border-color:#3a4a5c}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#05111f;font-weight:600}
+.btn.primary:hover{background:#69aefb}
+.btn.small{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.danger{border-color:#5a2a2a;color:#ffb3ae}
+.btn.danger:hover{background:#2a1313}
+.btn.ok{border-color:#22542c;color:#8ee69b}
+
+main{max-width:1320px;margin:0 auto;padding:16px 20px 70px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.kpi .label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+.kpi .value{font-size:21px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:11.5px;color:var(--muted)}
+
+.tabs{display:flex;gap:3px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tab{padding:9px 13px;border:0;background:none;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;font-size:13.5px;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-bottom-color:var(--accent)}
+.panel{display:none}
+.panel.active{display:block}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:0 0 10px;font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 auto}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select,.field textarea{width:100%;padding:7px 9px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--muted)}
+
+.tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.tag.free,.tag.ok,.tag.active,.tag.closed{color:#8ee69b;border-color:#22542c;background:#0f2414}
+.tag.keyless{color:#9ecbff;border-color:#234a75;background:#0e1e30}
+.tag.combo,.tag.oauth{color:#d5b3ff;border-color:#4c3270;background:#1c1229}
+.tag.open,.tag.expired,.tag.disabled,.tag.error,.tag.denied{color:#ffb3ae;border-color:#5a2a2a;background:#2a1313}
+.tag.env{color:#f2c76b;border-color:#5a4213;background:#2b1d0a}
+.tag.custom{color:#9ecbff;border-color:#234a75;background:#0e1e30}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel2);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#131a22}
+.empty{padding:24px 10px;text-align:center;color:var(--muted)}
+
+.chip{padding:5px 11px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);cursor:pointer;font-size:12.5px}
+.chip.active{background:var(--accent-dim);border-color:var(--accent);color:#cfe4ff}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filters input[type=search]{flex:1 1 240px;padding:7px 10px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);min-width:170px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:12.5px;color:var(--muted)}
+
+/* chat */
+.chat-wrap{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:start}
+.chat-box{display:flex;flex-direction:column;height:calc(100vh - 300px);min-height:420px}
+.messages{flex:1 1 auto;overflow-y:auto;padding:4px 2px 12px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:#16283f;border-color:#28466a}
+.msg.assistant{align-self:flex-start;background:var(--panel2)}
+.msg.error{align-self:flex-start;background:#2a1313;border-color:#5a2a2a;color:#ffb3ae}
+.msg .meta{font-size:11px;color:var(--muted);margin-bottom:4px;font-family:var(--mono);display:flex;gap:8px;flex-wrap:wrap}
+.msg pre{background:#070a0e;border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto;margin:6px 0}
+.msg code{background:#070a0e;padding:1px 4px;border-radius:4px;font-size:12.5px}
+.msg pre code{background:none;padding:0}
+.cursor{display:inline-block;width:7px;height:14px;background:var(--accent);vertical-align:-2px;animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+.composer{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.composer textarea{flex:1 1 auto;resize:vertical;min-height:44px;max-height:180px;padding:9px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2)}
+
+/* combos */
+.combo-card{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--panel2)}
+.combo-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.combo-name{font-weight:600;font-family:var(--mono)}
+.target-row{display:flex;align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;margin-bottom:5px;background:var(--panel)}
+.target-row .t{flex:1 1 auto;font-family:var(--mono);font-size:12.5px;word-break:break-all}
+.target-row .err{color:#ffb3ae;font-size:11.5px}
+.target-row .ord{font-size:11px;color:var(--muted);width:18px;text-align:center}
+
+/* oauth */
+.oauth-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+.oauth-card{border:1px solid var(--line);border-radius:10px;padding:13px 14px;background:var(--panel2)}
+.oauth-card h3{margin:0;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.oauth-box{margin-top:10px;padding:10px;border-radius:8px;border:1px dashed var(--line2);background:var(--panel);font-size:12.5px;display:none}
+.oauth-box.show{display:block}
+.oauth-box .code{font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:1px;background:#070a0e;border:1px solid var(--line);border-radius:6px;padding:6px 10px;display:inline-block;margin:6px 0}
+.conn-editor{margin-top:10px;padding:12px;border:1px solid var(--accent-dim);border-radius:8px;background:var(--panel2);display:none}
+.conn-editor.show{display:block}
+
+/* toast */
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:100;max-width:360px}
+.toast{padding:9px 12px;border-radius:8px;border:1px solid var(--line2);background:#18202a;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:slide .15s ease-out}
+.toast.ok{border-color:#22542c;background:#0f2414;color:#b7f5c0}
+.toast.err{border-color:#5a2a2a;background:#2a1313;color:#ffb3ae}
+@keyframes slide{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .chat-wrap{grid-template-columns:1fr}
+  .chat-box{height:60vh}
+}
+@media (max-width:560px){
+  main{padding:12px 12px 60px}
+  .topbar{padding:9px 12px}
+  .oauth-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="login-screen">
+  <form class="login-card" id="loginForm">
+    <h1><span class="logo">9r</span> 9routerx-rs</h1>
+    <p>Admin dashboard — enter the dashboard password to continue.</p>
+    <input id="loginPassword" type="password" placeholder="Dashboard password" autocomplete="current-password" autofocus>
+    <button class="btn primary" type="submit">Unlock dashboard</button>
+    <div class="login-err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+<header class="topbar">
+  <div class="brand"><span class="logo">9r</span> 9routerx-rs</div>
+  <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">connecting…</span></span>
+  <span class="pill" id="versionPill" style="display:none"></span>
+  <span class="pill" id="uptimePill" style="display:none"></span>
+  <div class="spacer"></div>
+  <span class="pill" id="persistPill" title="Where dashboard settings are saved"></span>
+  <button class="btn small" id="logoutBtn">Log out</button>
+</header>
+
+<main>
+  <section class="kpis">
+    <div class="kpi"><div class="label">Providers</div><div class="value" id="kpiProviders">—</div><div class="sub">catalog entries</div></div>
+    <div class="kpi"><div class="label">Models shown</div><div class="value" id="kpiModels">—</div><div class="sub" id="kpiModelsSub">combo-scoped catalog</div></div>
+    <div class="kpi"><div class="label">Free models</div><div class="value" id="kpiFree">—</div><div class="sub">zero-cost routes</div></div>
+    <div class="kpi"><div class="label">Keyless</div><div class="value" id="kpiKeyless">—</div><div class="sub">no upstream key</div></div>
+    <div class="kpi"><div class="label">Combos</div><div class="value" id="kpiCombos">—</div><div class="sub">failover chains</div></div>
+    <div class="kpi"><div class="label">Gateway keys</div><div class="value" id="kpiKeys">—</div><div class="sub">active bearer keys</div></div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="chat">Chat</button>
+    <button class="tab" data-tab="models">Models</button>
+    <button class="tab" data-tab="combos">Combos</button>
+    <button class="tab" data-tab="providers">Providers</button>
+    <button class="tab" data-tab="keys">API keys</button>
+    <button class="tab" data-tab="oauth">OAuth</button>
+    <button class="tab" data-tab="breaker">Breaker</button>
+    <button class="tab" data-tab="stats">Stats</button>
+  </nav>
+
+  <!-- CHAT -->
+  <section class="panel active" id="panel-chat">
+    <div class="chat-wrap">
+      <div class="card chat-box">
+        <div class="row" style="margin-bottom:8px">
+          <div class="field" style="flex:1 1 260px">
+            <label for="chatModel">Model or combo</label>
+            <input id="chatModel" list="modelList" placeholder="e.g. claude-astra-6.44" spellcheck="false" autocomplete="off">
+            <datalist id="modelList"></datalist>
+          </div>
+          <div class="field" style="width:100px">
+            <label for="chatTemp">Temp</label>
+            <input id="chatTemp" type="number" min="0" max="2" step="0.1" value="0.7">
+          </div>
+          <div class="field" style="width:120px">
+            <label for="chatMax">Max tokens</label>
+            <input id="chatMax" type="number" min="1" step="1" placeholder="auto">
+          </div>
+        </div>
+        <div class="messages" id="messages"></div>
+        <div class="composer">
+          <textarea id="promptInput" rows="2" placeholder="Type a prompt… (Enter sends, Shift+Enter for newline)"></textarea>
+          <button class="btn primary" id="sendBtn">Send</button>
+          <button class="btn danger" id="stopBtn" style="display:none">Stop</button>
+        </div>
+      </div>
+      <aside>
+        <div class="card">
+          <h2>Request</h2>
+          <div class="field" style="margin-bottom:10px">
+            <label for="chatSystem">System prompt</label>
+            <textarea id="chatSystem" rows="3" placeholder="Optional system instructions"></textarea>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <label class="hint" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="chatStream" checked> stream tokens</label>
+            <button class="btn small" id="clearChat">Clear</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Last response</h2>
+          <div class="hint" id="lastResponseMeta">Send a prompt to see provider and latency.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- MODELS -->
+  <section class="panel" id="panel-models">
+    <div class="card">
+      <div class="filters">
+        <input type="search" id="modelSearch" placeholder="Search models by id, provider or root…">
+        <select id="providerFilter" style="padding:7px 9px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2)"><option value="">All providers</option></select>
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="free">Free</button>
+        <button class="chip" data-filter="keyless">Keyless</button>
+        <button class="chip" data-filter="combo">Combos</button>
+        <button class="btn small" id="modelsReload">Reload</button>
+      </div>
+      <div class="hint" id="modelsCount" style="margin-bottom:8px"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Model id</th><th>Provider</th><th>Tags</th><th>Root</th><th></th></tr></thead>
+          <tbody id="modelsBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="pageInfo"></span>
+        <button class="btn small" id="prevPage">Prev</button>
+        <button class="btn small" id="nextPage">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMBOS -->
+  <section class="panel" id="panel-combos">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">Combos</h2>
+        <div class="row">
+          <button class="btn small" id="combosReload">Reload</button>
+          <button class="btn small primary" id="newComboBtn">New combo</button>
+        </div>
+      </div>
+      <div id="newComboForm" class="conn-editor">
+        <div class="row" style="align-items:flex-end">
+          <div class="field" style="flex:1 1 200px"><label>Combo name</label><input id="newComboName" placeholder="my-combo" spellcheck="false"></div>
+          <div class="field" style="width:150px"><label>Strategy</label>
+            <select id="newComboStrategy"><option value="fallback">fallback</option><option value="round-robin">round-robin</option><option value="random">random</option><option value="hedge">hedge</option></select>
+          </div>
+          <button class="btn small primary" id="newComboCreate">Create</button>
+        </div>
+      </div>
+      <div id="combosBody"><div class="empty">Loading…</div></div>
+    </div>
+  </section>
+
+  <!-- PROVIDERS -->
+  <section class="panel" id="panel-providers">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">Provider connections</h2>
+        <div class="row">
+          <button class="btn small" id="connsReload">Reload</button>
+          <button class="btn small primary" id="addCustomBtn">+ Add custom provider</button>
+        </div>
+      </div>
+      <div class="hint" style="margin-bottom:10px">Add any OpenAI-compatible endpoint (base URL + API key), fetch its live models, then include them in a combo. Existing configured providers can be edited, tested, disabled or deleted. Changes apply immediately without a restart.</div>
+      <div id="connEditor" class="conn-editor">
+        <div class="row" style="align-items:flex-end">
+          <div class="field" style="flex:1 1 150px"><label>Provider id (slug)</label><input id="ceProvider" placeholder="my-provider" spellcheck="false"></div>
+          <div class="field" style="flex:1 1 160px"><label>Display name</label><input id="ceName" placeholder="My Provider"></div>
+          <div class="field" style="flex:2 1 260px"><label>Base URL (OpenAI-compatible)</label><input id="ceBaseUrl" placeholder="https://api.example.com/v1" spellcheck="false"></div>
+        </div>
+        <div class="row" style="align-items:flex-end;margin-top:8px">
+          <div class="field" style="flex:1 1 240px"><label>API key</label><input id="ceApiKey" type="password" placeholder="sk-…" spellcheck="false" autocomplete="off"></div>
+          <div class="field" style="width:160px"><label>Auth type</label>
+            <select id="ceAuthType"><option value="apikey">api key</option><option value="oauth">oauth token</option><option value="none">none (keyless)</option></select>
+          </div>
+          <label class="hint" style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:8px"><input type="checkbox" id="ceActive" checked> enabled</label>
+        </div>
+        <div class="field" style="margin-top:8px">
+          <label>Models (one per line or comma separated)</label>
+          <textarea id="ceModels" rows="3" placeholder="model-a, model-b"></textarea>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn small" id="ceFetch">Fetch models live</button>
+          <button class="btn small" id="ceTest">Test connection</button>
+          <div class="spacer"></div>
+          <button class="btn small" id="ceCancel">Cancel</button>
+          <button class="btn small primary" id="ceSave">Save provider</button>
+        </div>
+        <div class="hint" id="ceStatus"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Provider</th><th>Auth</th><th>Status</th><th>Base URL</th><th>Models</th><th>Actions</th></tr></thead>
+          <tbody id="connsBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Import 9routerx backup</h2>
+      <div class="row">
+        <input type="file" id="backupFile" accept="application/json,.json">
+        <button class="btn small" id="backupImport">Import connections, custom models, combos &amp; keys</button>
+        <span class="hint" id="backupStatus"></span>
+      </div>
+      <div class="hint">Merges provider connections (with their model locks), custom models, combos and gateway keys from a 9routerx backup export. Secrets stay server-side in the data dir.</div>
+    </div>
+  </section>
+
+  <!-- KEYS -->
+  <section class="panel" id="panel-keys">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">Gateway API keys</h2>
+        <button class="btn small" id="keysReload">Reload</button>
+      </div>
+      <div class="row" style="align-items:flex-end;margin-bottom:12px">
+        <div class="field" style="flex:1 1 220px"><label>New key name</label><input id="newKeyName" placeholder="laptop / skydive / ci"></div>
+        <div class="field" style="width:170px"><label>Rate limit (RPM, optional)</label><input id="newKeyRpm" type="number" min="0" step="1" placeholder="unlimited"></div>
+        <button class="btn primary" id="createKeyBtn">Create key</button>
+      </div>
+      <div id="newKeyResult" class="oauth-box"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Key</th><th>RPM limit</th><th>Source</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="keysBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="hint">Gateway keys authenticate <code>/v1/*</code> requests as <code>Authorization: Bearer &lt;key&gt;</code>. Keys are persisted in the data dir; <code>ROUTERX_API_KEYS</code> env keys appear here read-only.</div>
+    </div>
+  </section>
+
+  <!-- OAUTH -->
+  <section class="panel" id="panel-oauth">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">OAuth / device-code logins</h2>
+        <button class="btn small" id="oauthReload">Reload</button>
+      </div>
+      <div class="hint" style="margin-bottom:10px">Ported flows from the Go 9routerx source: kilocode, codebuddy-intl, nous, freebuff (device/auth-code) and cline/clinepass (PKCE paste-code). Tokens are stored in the data dir and applied to routing immediately.</div>
+      <div class="oauth-grid" id="oauthGrid"><div class="empty">Loading…</div></div>
+      <div class="hint" style="margin-top:10px">Not ported: freebuff's agent-runs executor and codebuddy's streaming envelope are still needed for those providers to serve chat; their tokens are saved and will be used by the standard OpenAI-compatible lane where applicable.</div>
+    </div>
+  </section>
+
+  <!-- BREAKER -->
+  <section class="panel" id="panel-breaker">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div><h2 style="margin:0">Circuit breaker</h2><div class="hint" id="breakerMeta"></div></div>
+        <div class="row">
+          <button class="btn small" id="breakerReload">Refresh</button>
+          <button class="btn small danger" id="breakerResetAll">Reset all</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Provider</th><th>State</th><th>Consec. failures</th><th>Total</th><th>OK</th><th>Fail</th><th>Last status</th><th>Last error</th><th></th></tr></thead>
+          <tbody id="breakerBody"><tr><td colspan="9" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="panel" id="panel-stats">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">Live stats</h2>
+        <button class="btn small" id="statsReload">Refresh</button>
+      </div>
+      <div class="kpis" id="statsSummary" style="grid-template-columns:repeat(6,1fr)"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Provider</th><th>Requests</th><th>Successes</th><th>Failures</th><th>Prompt tokens</th><th>Completion tokens</th></tr></thead>
+          <tbody id="statsBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id)};
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var fmt=function(n){if(n==null||isNaN(n))return "—";return Number(n).toLocaleString()};
+  var state={authed:false,overview:null,models:[],filtered:[],page:0,pageSize:60,filter:"all",combos:{},connections:[],keys:[],chatKey:"",editingId:null,customMode:false,oauthTimers:{}};
+
+  function toast(msg,kind){var d=document.createElement("div");d.className="toast "+(kind||"");d.textContent=msg;$("toasts").appendChild(d);setTimeout(function(){d.remove()},3800);}
+  function debounce(fn,ms){var t;return function(){clearTimeout(t);var a=arguments,s=this;t=setTimeout(function(){fn.apply(s,a)},ms)}}
+  async function copyText(txt){
+    try{await navigator.clipboard.writeText(txt);toast("Copied to clipboard","ok");}
+    catch(e){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copied to clipboard","ok");}catch(_){toast("Copy failed","err");}ta.remove();}
+  }
+  function fmtUptime(s){s=Number(s)||0;var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);if(d)return d+"d "+h+"h";if(h)return h+"h "+m+"m";return m+"m "+(s%60)+"s";}
+  function fmtTime(t){if(!t)return "—";var n=Number(t);if(!isNaN(n)&&n>1000000000){return new Date(n*1000).toLocaleString();}var d=new Date(t);return isNaN(d.getTime())?String(t):d.toLocaleString();}
+
+  async function api(path,opt){
+    opt=opt||{};
+    opt.headers=Object.assign({"Content-Type":"application/json"},opt.headers||{});
+    var res=await fetch(path,opt);
+    if(res.status===401){showLogin();throw new Error("session expired — log in again");}
+    var text=await res.text();
+    var data=null;try{data=text?JSON.parse(text):null;}catch(e){data={raw:text};}
+    if(!res.ok){
+      var msg=(data&&data.error&&data.error.message)||("HTTP "+res.status);
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  /* ---------- auth ---------- */
+  function showLogin(){$("app").classList.add("hidden");$("login").classList.remove("hidden");$("loginPassword").focus();}
+  function showApp(){$("login").classList.add("hidden");$("app").classList.remove("hidden");}
+  async function checkSession(){
+    try{
+      var r=await fetch("/api/admin/session");
+      var j=await r.json();
+      if(j.authenticated){state.authed=true;showApp();bootApp();}else{showLogin();}
+    }catch(e){showLogin();}
+  }
+  $("loginForm").addEventListener("submit",async function(e){
+    e.preventDefault();
+    $("loginErr").textContent="";
+    try{
+      var res=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("loginPassword").value})});
+      if(!res.ok){var j=await res.json().catch(function(){return {}});$("loginErr").textContent=(j.error&&j.error.message)||"Incorrect password";return;}
+      $("loginPassword").value="";
+      state.authed=true;
+      showApp();
+      bootApp();
+    }catch(err){$("loginErr").textContent="Login failed: "+err.message;}
+  });
+  $("logoutBtn").addEventListener("click",async function(){
+    try{await fetch("/api/admin/logout",{method:"POST"});}catch(e){}
+    state.authed=false;showLogin();
+  });
+
+  /* ---------- overview / health ---------- */
+  async function loadOverview(){
+    try{
+      var o=await api("/api/admin/overview");
+      state.overview=o;
+      $("statusDot").className="dot ok";
+      $("statusText").textContent="online";
+      $("versionPill").style.display="";
+      $("versionPill").textContent="v"+(o.version||"?");
+      $("uptimePill").style.display="";
+      $("uptimePill").textContent="up "+fmtUptime(o.uptimeSecs);
+      $("kpiProviders").textContent=fmt(o.providers);
+      $("kpiModels").textContent=fmt(o.models);
+      $("kpiModelsSub").textContent="scope: "+(o.modelScope||"combos");
+      $("kpiFree").textContent=fmt(o.freeModels);
+      $("kpiKeyless").textContent=fmt(o.keylessModels);
+      $("kpiCombos").textContent=fmt(o.combos);
+      $("persistPill").textContent=o.persistent?("saved: "+o.dataDir):("in-memory (no writable data dir: "+o.dataDir+")");
+      $("persistPill").title="State file: "+o.dataDir+"/state.json";
+    }catch(e){
+      $("statusDot").className="dot bad";
+      $("statusText").textContent="offline";
+    }
+  }
+
+  /* ---------- models ---------- */
+  async function loadModels(){
+    try{
+      var j=await api("/api/admin/models");
+      state.models=(j.data||[]).slice().sort(function(a,b){return String(a.id).localeCompare(String(b.id))});
+      buildProviderFilter();
+      fillDatalist();
+      applyModelFilters();
+    }catch(e){$("modelsBody").innerHTML='<tr><td colspan="5" class="empty">'+esc(e.message)+'</td></tr>';}
+  }
+  function buildProviderFilter(){
+    var sel=$("providerFilter"),cur=sel.value,map={};
+    state.models.forEach(function(m){var p=m.provider||m.owned_by||"";if(p)map[p]=1;});
+    var ps=Object.keys(map).sort();
+    sel.innerHTML='<option value="">All providers ('+ps.length+')</option>'+ps.map(function(p){return '<option value="'+esc(p)+'">'+esc(p)+'</option>'}).join("");
+    if(cur&&map[cur])sel.value=cur;
+  }
+  function fillDatalist(){
+    var dl=$("modelList");var seen={},out=[];
+    Object.keys(state.combos||{}).forEach(function(c){out.push(c);seen[c]=1;});
+    state.models.forEach(function(m){if(m.id&&!seen[m.id]){seen[m.id]=1;out.push(m.id);}});
+    dl.innerHTML=out.slice(0,3000).map(function(id){return '<option value="'+esc(id)+'">'}).join("");
+  }
+  function applyModelFilters(){
+    var q=($("modelSearch").value||"").trim().toLowerCase();
+    var prov=$("providerFilter").value;
+    var f=state.filter;
+    state.filtered=state.models.filter(function(m){
+      if(prov&&(m.provider||m.owned_by)!==prov)return false;
+      if(f==="free"&&!m.free)return false;
+      if(f==="keyless"&&!m.keyless)return false;
+      if(f==="combo"&&!m.combo)return false;
+      if(q){var hay=((m.id||"")+" "+(m.provider||"")+" "+(m.root||"")+" "+(m.owned_by||"")).toLowerCase();if(hay.indexOf(q)===-1)return false;}
+      return true;
+    });
+    state.page=0;
+    renderModels();
+  }
+  function renderModels(){
+    var list=state.filtered,total=list.length,ps=state.pageSize;
+    var pages=Math.max(1,Math.ceil(total/ps));
+    if(state.page>=pages)state.page=pages-1;
+    var start=state.page*ps,slice=list.slice(start,start+ps);
+    $("modelsCount").textContent=total+" shown of "+state.models.length+" in catalog";
+    if(!slice.length){$("modelsBody").innerHTML='<tr><td colspan="5" class="empty">No models match these filters.</td></tr>';}
+    else{
+      $("modelsBody").innerHTML=slice.map(function(m){
+        var tags="";
+        if(m.combo)tags+='<span class="tag combo">combo</span> ';
+        if(m.free)tags+='<span class="tag free">free</span> ';
+        if(m.keyless)tags+='<span class="tag keyless">keyless</span> ';
+        if(m.alias)tags+='<span class="tag">alias</span> ';
+        if(!tags)tags='<span class="tag">catalog</span>';
+        return '<tr><td class="mono">'+esc(m.id)+'</td><td>'+esc(m.provider||m.owned_by||"")+'</td><td>'+tags+'</td><td class="mono muted">'+esc(m.root||m.target||"")+'</td><td><button class="btn small" data-use="'+esc(m.id)+'">Chat</button></td></tr>';
+      }).join("");
+    }
+    $("pageInfo").textContent=total?("Page "+(state.page+1)+" of "+pages+" · "+fmt(total)):"";
+    $("prevPage").disabled=state.page<=0;
+    $("nextPage").disabled=state.page>=pages-1;
+  }
+
+  /* ---------- combos ---------- */
+  async function loadCombos(){
+    try{
+      var j=await api("/api/admin/combos");
+      state.combos=j.combos||{};
+      fillDatalist();
+      renderCombos();
+    }catch(e){$("combosBody").innerHTML='<div class="empty">'+esc(e.message)+'</div>';}
+  }
+  var comboEdit={};
+  function renderCombos(){
+    var names=Object.keys(state.combos).sort();
+    if(!names.length){$("combosBody").innerHTML='<div class="empty">No combos yet. Create one or add targets from the Models tab.</div>';return;}
+    $("combosBody").innerHTML=names.map(function(n){
+      var c=state.combos[n]||{};
+      var targets=(c.targets||[]).map(function(t){return t.raw});
+      if(!comboEdit[n])comboEdit[n]={strategy:c.strategy||"fallback",targets:targets,dirty:false,resolved:c.targets||[]};
+      var ed=comboEdit[n];
+      var rows=ed.targets.map(function(t,i){
+        var res=(c.targets||[]).find(function(x){return x.raw===t;});
+        var err=res&&res.ok===false?'<span class="err">'+esc(res.error||"unresolved")+'</span>':'';
+        return '<div class="target-row"><span class="ord">'+(i+1)+'</span><span class="t">'+esc(t)+' '+err+'</span>'+
+          '<button class="btn small" data-cmove="up" data-combo="'+esc(n)+'" data-idx="'+i+'" '+(i===0?'disabled':'')+'>↑</button>'+
+          '<button class="btn small" data-cmove="down" data-combo="'+esc(n)+'" data-idx="'+i+'" '+(i===ed.targets.length-1?'disabled':'')+'>↓</button>'+
+          '<button class="btn small danger" data-cdel="'+esc(n)+'" data-idx="'+i+'">×</button></div>';
+      }).join("");
+      return '<div class="combo-card"><div class="combo-head">'+
+        '<span class="combo-name">'+esc(n)+'</span>'+
+        '<select data-cstrategy="'+esc(n)+'" style="padding:4px 7px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2)">'+
+          ["fallback","round-robin","random","hedge"].map(function(s){return '<option value="'+s+'" '+(ed.strategy===s?'selected':'')+'>'+s+'</option>'}).join("")+
+        '</select>'+
+        '<span class="tag">'+ed.targets.length+' targets</span>'+
+        '<div class="spacer"></div>'+
+        '<button class="btn small" data-cchat="'+esc(n)+'">Chat</button>'+
+        '<button class="btn small primary" data-csave="'+esc(n)+'">Save</button>'+
+        '<button class="btn small danger" data-cdelete="'+esc(n)+'">Delete</button>'+
+      '</div>'+rows+
+      '<div class="row" style="margin-top:8px"><input list="modelList" data-caddinput="'+esc(n)+'" placeholder="provider/model or model id to add…" spellcheck="false" style="flex:1 1 240px;padding:6px 9px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2)">'+
+      '<button class="btn small" data-cadd="'+esc(n)+'">Add target</button></div></div>';
+    }).join("");
+  }
+  async function saveCombo(name){
+    var ed=comboEdit[name];
+    if(!ed)return;
+    try{
+      await api("/api/admin/combos/"+encodeURIComponent(name),{method:"PUT",body:JSON.stringify({strategy:ed.strategy,targets:ed.targets})});
+      comboEdit[name]=null;
+      toast("Combo "+name+" saved","ok");
+      await loadCombos();await loadModels();await loadOverview();
+    }catch(e){toast("Save failed: "+e.message,"err");}
+  }
+
+  /* ---------- connections / providers ---------- */
+  async function loadConnections(){
+    try{
+      var j=await api("/api/admin/connections");
+      state.connections=j.connections||[];
+      renderConnections();
+    }catch(e){$("connsBody").innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>';}
+  }
+  function statusTag(s){
+    var cls="tag "+(s||"");
+    return '<span class="'+cls+'">'+esc(s||"—")+'</span>';
+  }
+  function renderConnections(){
+    var list=state.connections;
+    if(!list.length){$("connsBody").innerHTML='<tr><td colspan="6" class="empty">No connections yet. Add a custom provider or import a backup.</td></tr>';return;}
+    $("connsBody").innerHTML=list.map(function(c){
+      var tags='';
+      if(c.isCustom)tags+='<span class="tag custom">custom</span> ';
+      if(c.source==="env")tags+='<span class="tag env">env</span> ';
+      var models=(c.models||[]);
+      var preview=models.slice(0,6).map(function(m){return '<span class="tag">'+esc(m)+'</span>'}).join(" ")+(models.length>6?' <span class="muted">+'+(models.length-6)+' more</span>':'');
+      return '<tr><td><div class="mono" style="font-weight:600">'+esc(c.provider)+'</div><div class="muted" style="font-size:12px">'+esc(c.name)+(c.email?" · "+esc(c.email):"")+' '+tags+'</div></td>'+
+        '<td><span class="tag '+(c.authType==="oauth"?"oauth":"")+'">'+esc(c.authType||"—")+'</span>'+(c.hasKey?'<div class="hint mono">'+esc(c.maskedKey)+'</div>':'')+'</td>'+
+        '<td>'+statusTag(c.status)+(c.isActive?'':' <span class="tag disabled">off</span>')+'</td>'+
+        '<td class="mono muted" style="max-width:230px;word-break:break-all">'+esc(c.baseUrl||"—")+'</td>'+
+        '<td>'+(models.length?preview:'<span class="muted">—</span>')+'</td>'+
+        '<td><div class="row" style="gap:5px;flex-wrap:nowrap">'+
+          '<button class="btn small" data-conn-test="'+esc(c.id)+'">Test</button>'+
+          '<button class="btn small" data-conn-edit="'+esc(c.id)+'">Edit</button>'+
+          '<button class="btn small" data-conn-toggle="'+esc(c.id)+'" data-active="'+(c.isActive?"0":"1")+'">'+(c.isActive?"Disable":"Enable")+'</button>'+
+          (c.source==="env"?'':'<button class="btn small danger" data-conn-del="'+esc(c.id)+'">Delete</button>')+
+        '</div></td></tr>';
+    }).join("");
+  }
+  function openConnEditor(mode,conn){
+    state.customMode=(mode==="custom");
+    state.editingId=conn?conn.id:null;
+    $("connEditor").classList.add("show");
+    $("ceProvider").value=conn?conn.provider:"";
+    $("ceProvider").disabled=!!conn;
+    $("ceName").value=conn?(conn.name||""):"";
+    $("ceBaseUrl").value=conn?(conn.baseUrl||""):"";
+    $("ceApiKey").value=conn?(conn.apiKey||""):"";
+    $("ceAuthType").value=conn?(conn.authType||"apikey"):"apikey";
+    $("ceActive").checked=conn?!!conn.isActive:true;
+    $("ceModels").value=conn?(conn.models||[]).join("\n"):"";
+    $("ceStatus").textContent="";
+    $("ceProvider").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  function parseModelsInput(){
+    return ($("ceModels").value||"").split(/[\n,]/).map(function(s){return s.trim()}).filter(function(s){return s});
+  }
+  $("addCustomBtn").addEventListener("click",function(){
+    var ed=$("connEditor");
+    if(ed.classList.contains("show")&&state.customMode&&!state.editingId){ed.classList.remove("show");return;}
+    openConnEditor("custom",null);
+  });
+  $("ceCancel").addEventListener("click",function(){$("connEditor").classList.remove("show");});
+  $("ceFetch").addEventListener("click",async function(){
+    var base=$("ceBaseUrl").value.trim();
+    if(!base){toast("Enter a base URL first","err");return;}
+    $("ceStatus").textContent="Fetching models…";
+    try{
+      var j=await api("/api/admin/providers/fetch-models",{method:"POST",body:JSON.stringify({baseUrl:base,apiKey:$("ceApiKey").value.trim()})});
+      if(!j.ok){$("ceStatus").textContent="Fetch failed: "+j.error;return;}
+      var existing=parseModelsInput();
+      var merged=Array.from(new Set(existing.concat(j.models||[])));
+      $("ceModels").value=merged.join("\n");
+      $("ceStatus").textContent="Fetched "+j.count+" models from upstream.";
+    }catch(e){$("ceStatus").textContent="Fetch failed: "+e.message;}
+  });
+  async function saveConn(){
+    var provider=$("ceProvider").value.trim().toLowerCase();
+    if(!provider){toast("Provider id is required","err");return;}
+    var body={
+      provider:provider,
+      name:$("ceName").value.trim(),
+      baseUrl:$("ceBaseUrl").value.trim(),
+      apiKey:$("ceApiKey").value.trim(),
+      authType:$("ceAuthType").value,
+      isCustom:state.customMode||!!(state.editingId&&state.connections.find(function(c){return c.id===state.editingId&&c.isCustom})),
+      models:parseModelsInput(),
+      isActive:$("ceActive").checked
+    };
+    try{
+      await api("/api/admin/connections",{method:"POST",body:JSON.stringify(body)});
+      if(state.editingId){
+        await api("/api/admin/connections/"+encodeURIComponent(state.editingId),{method:"PATCH",body:JSON.stringify({name:body.name,apiKey:body.apiKey,models:body.models,isActive:body.isActive,baseUrl:body.baseUrl||undefined})});
+      }
+      toast("Provider saved","ok");
+      $("connEditor").classList.remove("show");
+      await loadConnections();await loadModels();await loadOverview();
+    }catch(e){toast("Save failed: "+e.message,"err");}
+  }
+  $("ceSave").addEventListener("click",saveConn);
+  $("ceTest").addEventListener("click",async function(){
+    var base=$("ceBaseUrl").value.trim();
+    if(!base){toast("Enter a base URL first","err");return;}
+    $("ceStatus").textContent="Testing…";
+    try{
+      var j=await api("/api/admin/providers/fetch-models",{method:"POST",body:JSON.stringify({baseUrl:base,apiKey:$("ceApiKey").value.trim()})});
+      $("ceStatus").textContent=j.ok?("Connection OK · "+j.count+" models · "):("Failed: "+j.error);
+    }catch(e){$("ceStatus").textContent="Test failed: "+e.message;}
+  });
+  $("backupImport").addEventListener("click",async function(){
+    var f=$("backupFile").files[0];
+    if(!f){toast("Choose a backup JSON file first","err");return;}
+    $("backupStatus").textContent="Importing…";
+    try{
+      var text=await f.text();
+      var backup=JSON.parse(text);
+      var j=await api("/api/admin/import-backup",{method:"POST",body:JSON.stringify({backup:backup})});
+      var im=j.imported||{};
+      $("backupStatus").textContent="Imported "+im.connections+" connections, "+im.customModels+" custom models, "+im.combos+" combos, "+im.keys+" keys.";
+      await Promise.all([loadConnections(),loadCombos(),loadModels(),loadKeys(),loadOverview()]);
+    }catch(e){$("backupStatus").textContent="Import failed: "+e.message;}
+  });
+
+  /* ---------- keys ---------- */
+  async function loadKeys(){
+    try{
+      var j=await api("/api/admin/keys");
+      state.keys=j.keys||[];
+      renderKeys();
+      $("kpiKeys").textContent=fmt(state.keys.filter(function(k){return !k.disabled}).length);
+    }catch(e){$("keysBody").innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>';}
+  }
+  function renderKeys(){
+    var list=state.keys;
+    if(!list.length){$("keysBody").innerHTML='<tr><td colspan="6" class="empty">No gateway keys configured.</td></tr>';return;}
+    $("keysBody").innerHTML=list.map(function(k){
+      return '<tr><td><div style="font-weight:600">'+esc(k.name)+'</div>'+(k.createdAt?'<div class="muted" style="font-size:11.5px">'+esc(fmtTime(k.createdAt))+'</div>':'')+'</td>'+
+        '<td><span class="mono" data-keytext="'+esc(k.id)+'" data-shown="0">'+esc(k.masked)+'</span> <button class="btn small" data-reveal="'+esc(k.id)+'">Reveal</button> <button class="btn small" data-copy="'+esc(k.id)+'">Copy</button></td>'+
+        '<td>'+(k.rateLimitRpm?fmt(k.rateLimitRpm)+" rpm":'<span class="muted">unlimited</span>')+'</td>'+
+        '<td><span class="tag '+(k.source==="env"?"env":"")+'">'+esc(k.source)+'</span></td>'+
+        '<td>'+statusTag(k.disabled?"disabled":"active")+'</td>'+
+        '<td>'+(k.configurable?'<div class="row" style="gap:5px;flex-wrap:nowrap"><button class="btn small" data-ktoggle="'+esc(k.id)+'" data-dis="'+(k.disabled?"0":"1")+'">'+(k.disabled?"Enable":"Disable")+'</button><button class="btn small danger" data-kdel="'+esc(k.id)+'">Revoke</button></div>':'<span class="muted" style="font-size:12px">from env</span>')+'</td></tr>';
+    }).join("");
+  }
+  $("createKeyBtn").addEventListener("click",async function(){
+    var name=$("newKeyName").value.trim();
+    if(!name){toast("Enter a key name","err");return;}
+    var rpm=parseInt($("newKeyRpm").value,10);
+    try{
+      var j=await api("/api/admin/keys",{method:"POST",body:JSON.stringify({name:name,rateLimitRpm:isNaN(rpm)?null:rpm})});
+      $("newKeyName").value="";$("newKeyRpm").value="";
+      $("newKeyResult").classList.add("show");
+      $("newKeyResult").innerHTML='<div><strong>'+esc(j.name)+'</strong> created — copy it now:</div><div class="code" id="freshKey">'+esc(j.key)+'</div> <button class="btn small primary" data-copyfresh="1">Copy key</button>';
+      await loadKeys();
+    }catch(e){toast("Create failed: "+e.message,"err");}
+  });
+
+  /* ---------- oauth ---------- */
+  async function loadOAuth(){
+    try{
+      var j=await api("/api/admin/oauth/providers");
+      var list=j.providers||[];
+      $("oauthGrid").innerHTML=list.map(function(p){
+        var statusTagHtml=statusTag(p.status);
+        return '<div class="oauth-card" data-oauth-card="'+esc(p.id)+'">'+
+          '<h3>'+esc(p.label)+' '+statusTagHtml+'</h3>'+
+          '<div class="hint" style="margin-top:4px">'+esc(p.note)+'</div>'+
+          '<div class="hint" style="margin-top:4px">provider id: <code>'+esc(p.id)+'</code>'+(p.email?' · '+esc(p.email):'')+(p.expiresAt?' · expires '+esc(fmtTime(p.expiresAt)):'')+'</div>'+
+          '<div class="row" style="margin-top:8px"><button class="btn small primary" data-oauth-start="'+esc(p.id)+'" data-flow="'+esc(p.flow)+'">'+(p.connected?'Re-auth':'Connect')+'</button></div>'+
+          '<div class="oauth-box" id="oauth-box-'+esc(p.id)+'"></div>'+
+        '</div>';
+      }).join("");
+    }catch(e){$("oauthGrid").innerHTML='<div class="empty">'+esc(e.message)+'</div>';}
+  }
+  async function oauthStart(provider,flow){
+    var box=$("oauth-box-"+provider);
+    box.classList.add("show");
+    box.innerHTML="Starting "+provider+" login…";
+    try{
+      var j=await api("/api/admin/oauth/start",{method:"POST",body:JSON.stringify({provider:provider})});
+      if(!j.ok){box.innerHTML='<span style="color:#ffb3ae">'+esc(j.error||"failed to start")+'</span>';return;}
+      if(j.flow==="auth_code"){
+        box.innerHTML='<div>1. Open the authorization page: <a href="'+esc(j.authUrl)+'" target="_blank" rel="noopener">'+esc(j.authUrl)+'</a></div>'+
+          '<div style="margin-top:6px">2. After signing in, paste the returned code / token bundle:</div>'+
+          '<div class="row" style="margin-top:6px"><input id="oauth-code-'+esc(provider)+'" placeholder="authorization code or token bundle" spellcheck="false" style="flex:1 1 200px;padding:6px 9px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2)">'+
+          '<button class="btn small primary" data-oauth-complete="'+esc(provider)+'" data-state="'+esc(j.state)+'">Complete login</button></div>';
+      }else{
+        box.innerHTML='<div>'+esc(j.instructions||"Open the link to approve this device:")+'</div>'+
+          '<div style="margin-top:6px"><a href="'+esc(j.verificationUri)+'" target="_blank" rel="noopener" class="btn small primary" style="text-decoration:none;display:inline-block">Open verification page</a></div>'+
+          (j.userCode?'<div style="margin-top:6px">Code: <span class="code">'+esc(j.userCode)+'</span> <button class="btn small" data-copytext="'+esc(j.userCode)+'">Copy</button></div>':'')+
+          '<div class="hint" id="oauth-status-'+esc(provider)+'" style="margin-top:6px">Waiting for authorization…</div>';
+        startOAuthPolling(provider,j);
+      }
+      box.dataset.deviceCode=j.deviceCode||"";
+    }catch(e){box.innerHTML='<span style="color:#ffb3ae">'+esc(e.message)+'</span>';}
+  }
+  function startOAuthPolling(provider,info){
+    if(state.oauthTimers[provider])clearInterval(state.oauthTimers[provider]);
+    var interval=Math.max(2,(info.interval||3))*1000;
+    var expiresIn=(info.expiresIn||300)*1000;
+    var started=Date.now();
+    var poll=async function(){
+      if(Date.now()-started>expiresIn){
+        clearInterval(state.oauthTimers[provider]);
+        var stEl=$("oauth-status-"+provider);if(stEl)stEl.textContent="Login expired — start again.";
+        return;
+      }
+      try{
+        var j=await api("/api/admin/oauth/poll",{method:"POST",body:JSON.stringify({provider:provider,deviceCode:info.deviceCode})});
+        if(j.status==="authorized"){
+          clearInterval(state.oauthTimers[provider]);
+          var box=$("oauth-box-"+provider);
+          box.innerHTML='<span style="color:#8ee69b">Connected! Connection '+esc(j.id||"")+' saved and active.</span>';
+          toast(provider+" connected","ok");
+          await Promise.all([loadOAuth().catch(function(){}),loadConnections(),loadOverview()]);
+          var card=document.querySelector('[data-oauth-card="'+provider+'"]');
+          if(card){var b=document.getElementById("oauth-box-"+provider);if(b)b.classList.add("show");}
+          return;
+        }
+        if(j.status==="error"||j.status==="denied"||j.status==="expired"){
+          clearInterval(state.oauthTimers[provider]);
+          var stEl=$("oauth-status-"+provider);
+          if(stEl)stEl.textContent="Failed: "+(j.error||j.status);
+          return;
+        }
+        var stEl=$("oauth-status-"+provider);
+        if(stEl)stEl.textContent=(j.message||"Waiting for authorization…");
+      }catch(e){
+        var stEl=$("oauth-status-"+provider);
+        if(stEl)stEl.textContent="Poll error: "+e.message;
+      }
+    };
+    poll();
+    state.oauthTimers[provider]=setInterval(poll,interval);
+  }
+  async function oauthComplete(provider,stateVal){
+    var input=$("oauth-code-"+provider);
+    if(!input||!input.value.trim()){toast("Paste the authorization code first","err");return;}
+    try{
+      var j=await api("/api/admin/oauth/complete",{method:"POST",body:JSON.stringify({provider:provider,code:input.value.trim(),state:stateVal})});
+      var box=$("oauth-box-"+provider);
+      if(j.ok&&j.status==="authorized"){
+        box.innerHTML='<span style="color:#8ee69b">Connected! Connection '+esc(j.id||"")+' saved.</span>';
+        toast(provider+" connected","ok");
+        await Promise.all([loadConnections(),loadOverview()]);
+      }else{
+        box.innerHTML+='<div style="color:#ffb3ae;margin-top:6px">'+esc(j.error||"login failed")+'</div>';
+      }
+    }catch(e){toast("Complete failed: "+e.message,"err");}
+  }
+
+  /* ---------- breaker ---------- */
+  async function loadBreaker(){
+    try{
+      var j=await api("/api/admin/breaker");
+      $("breakerMeta").textContent="opens after "+j.threshold+" consecutive failures · cooldown "+j.cooldownSecs+"s";
+      var ps=j.providers||{},keys=Object.keys(ps).sort();
+      if(!keys.length){$("breakerBody").innerHTML='<tr><td colspan="9" class="empty">No provider failures recorded yet — all circuits closed.</td></tr>';return;}
+      $("breakerBody").innerHTML=keys.map(function(p){
+        var e=ps[p]||{};
+        return '<tr><td class="mono">'+esc(p)+'</td><td>'+(e.open?'<span class="tag open">open</span>':'<span class="tag closed">closed</span>')+'</td><td>'+fmt(e.consecutiveFailures)+'</td><td>'+fmt(e.total)+'</td><td>'+fmt(e.successes)+'</td><td>'+fmt(e.failures)+'</td><td>'+esc(e.lastStatus==null?"—":e.lastStatus)+'</td><td class="mono muted" style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(e.lastError||"")+'">'+esc(e.lastError||"—")+'</td><td><button class="btn small" data-breset="'+esc(p)+'">Reset</button></td></tr>';
+      }).join("");
+    }catch(e){$("breakerBody").innerHTML='<tr><td colspan="9" class="empty">'+esc(e.message)+'</td></tr>';}
+  }
+  async function resetBreaker(provider){
+    try{await api("/api/admin/breaker/reset",{method:"POST",body:JSON.stringify(provider?{provider:provider}:{})});await loadBreaker();}
+    catch(e){toast(e.message,"err");}
+  }
+
+  /* ---------- stats ---------- */
+  async function loadStats(){
+    try{
+      var j=await api("/api/admin/stats");
+      var rows=[["Requests",j.requests],["Errors",j.errors],["Upstream calls",j.upstreamCalls],["Failovers",j.failovers],["Prompt tokens",j.promptTokens],["Completion tokens",j.completionTokens]];
+      $("statsSummary").innerHTML=rows.map(function(r){return '<div class="kpi"><div class="label">'+esc(r[0])+'</div><div class="value">'+fmt(r[1])+'</div></div>'}).join("");
+      var ps=j.providers||{},keys=Object.keys(ps).sort();
+      if(!keys.length){$("statsBody").innerHTML='<tr><td colspan="6" class="empty">No requests recorded yet.</td></tr>';}
+      else{
+        $("statsBody").innerHTML=keys.map(function(p){
+          var e=ps[p]||{};
+          return '<tr><td class="mono">'+esc(p)+'</td><td>'+fmt(e.requests)+'</td><td>'+fmt(e.successes)+'</td><td>'+fmt(e.failures)+'</td><td>'+fmt(e.promptTokens)+'</td><td>'+fmt(e.completionTokens)+'</td></tr>';
+        }).join("");
+      }
+    }catch(e){$("statsBody").innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>';}
+  }
+
+  /* ---------- chat ---------- */
+  var chatHistory=[],abortCtrl=null;
+  async function loadChatKey(){
+    try{var j=await api("/api/admin/chat-key");state.chatKey=j.key||"";}catch(e){state.chatKey="";}
+  }
+  function renderLightMarkdown(text){
+    var safe=esc(text),parts=safe.split(/```/),out="";
+    for(var i=0;i<parts.length;i++){
+      if(i%2===1){out+="<pre><code>"+parts[i].replace(/^[a-zA-Z0-9_+-]*\n/,"")+"</code></pre>";}
+      else{out+=parts[i].replace(/`([^`\n]+)`/g,"<code>$1</code>");}
+    }
+    return out;
+  }
+  function addMessage(role,text,meta){
+    var div=document.createElement("div");
+    div.className="msg "+role;
+    div.innerHTML=(meta?'<div class="meta">'+meta+'</div>':'')+'<div class="body"></div>';
+    div.querySelector(".body").innerHTML=role==="user"?esc(text):renderLightMarkdown(text);
+    $("messages").appendChild(div);
+    $("messages").scrollTop=$("messages").scrollHeight;
+    return div;
+  }
+  async function sendPrompt(){
+    var prompt=$("promptInput").value.trim();
+    if(!prompt)return;
+    var model=$("chatModel").value.trim();
+    if(!model){addMessage("error","Pick a model or combo first.");return;}
+    if(!state.chatKey){await loadChatKey();if(!state.chatKey){addMessage("error","No gateway key available — create one in the API keys tab.");return;}}
+    var sys=$("chatSystem").value.trim(),msgs=[];
+    if(sys)msgs.push({role:"system",content:sys});
+    chatHistory.forEach(function(m){msgs.push({role:m.role,content:m.content})});
+    msgs.push({role:"user",content:prompt});
+    addMessage("user",prompt);chatHistory.push({role:"user",content:prompt});
+    $("promptInput").value="";
+    var body={model:model,messages:msgs,stream:$("chatStream").checked};
+    var temp=parseFloat($("chatTemp").value);if(!isNaN(temp))body.temperature=temp;
+    var maxT=parseInt($("chatMax").value,10);if(!isNaN(maxT)&&maxT>0)body.max_tokens=maxT;
+    var assistant=addMessage("assistant","",'<span class="sending">waiting for first token…</span>');
+    var bodyEl=assistant.querySelector(".body"),metaEl=assistant.querySelector(".meta");
+    var t0=performance.now(),ttft=null,text="",rawMeta={};
+    $("sendBtn").disabled=true;$("stopBtn").style.display="";
+    abortCtrl=new AbortController();
+    try{
+      var res=await fetch("/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+state.chatKey},body:JSON.stringify(body),signal:abortCtrl.signal});
+      if(!res.ok){
+        var etxt=await res.text(),emsg=etxt;
+        try{var ej=JSON.parse(etxt);if(ej.error&&ej.error.message)emsg=ej.error.message;}catch(e){}
+        assistant.className="msg error";bodyEl.textContent="Error "+res.status+": "+emsg;
+        metaEl.innerHTML="<span>failed in "+Math.round(performance.now()-t0)+" ms</span>";
+        $("lastResponseMeta").textContent="Error "+res.status+": "+emsg;
+        return;
+      }
+      rawMeta.provider=res.headers.get("x-routerx-provider")||"";
+      rawMeta.model=res.headers.get("x-routerx-model")||"";
+      rawMeta.attempts=res.headers.get("x-routerx-attempts")||"";
+      rawMeta.combo=res.headers.get("x-routerx-combo")||"";
+      rawMeta.targets=res.headers.get("x-routerx-targets")||"";
+      function paintMeta(done){
+        var bits=[];
+        if(rawMeta.provider)bits.push("provider: "+rawMeta.provider);
+        if(rawMeta.model)bits.push("upstream: "+rawMeta.model);
+        if(rawMeta.combo)bits.push("combo: "+rawMeta.combo);
+        if(rawMeta.attempts)bits.push("attempts: "+rawMeta.attempts+(rawMeta.targets?"/"+rawMeta.targets:""));
+        bits.push("ttft: "+(ttft!=null?Math.round(ttft)+" ms":"—"));
+        bits.push((done?"total":"elapsed")+": "+Math.round(performance.now()-t0)+" ms");
+        metaEl.innerHTML=bits.map(esc).join(" · ");
+      }
+      if(body.stream){
+        bodyEl.innerHTML='<span class="cursor"></span>';
+        var reader=res.body.getReader(),dec=new TextDecoder(),buf="";
+        while(true){
+          var chunk=await reader.read();
+          if(chunk.done)break;
+          buf+=dec.decode(chunk.value,{stream:true});
+          var idx;
+          while((idx=buf.indexOf("\n"))!==-1){
+            var line=buf.slice(0,idx).trim();buf=buf.slice(idx+1);
+            if(!line||!line.startsWith("data:"))continue;
+            var payload=line.slice(5).trim();
+            if(payload==="[DONE]")continue;
+            try{
+              var j=JSON.parse(payload),choice=j.choices&&j.choices[0];
+              if(choice&&choice.delta){
+                var c=choice.delta.content,piece="";
+                if(typeof c==="string")piece+=c;
+                else if(Array.isArray(c))c.forEach(function(p){if(p&&typeof p.text==="string")piece+=p.text});
+                if(piece){
+                  if(ttft==null)ttft=performance.now()-t0;
+                  text+=piece;
+                  bodyEl.innerHTML=renderLightMarkdown(text)+'<span class="cursor"></span>';
+                  $("messages").scrollTop=$("messages").scrollHeight;
+                  paintMeta(false);
+                }
+              }
+            }catch(e){}
+          }
+        }
+        if(!text)bodyEl.textContent="(empty response)";
+        paintMeta(true);
+        $("lastResponseMeta").textContent=(rawMeta.provider?"served by "+rawMeta.provider+" · ":"")+"ttft "+(ttft!=null?Math.round(ttft)+" ms":"—")+" · total "+Math.round(performance.now()-t0)+" ms";
+      }else{
+        var j2=await res.json();
+        text=(j2.choices&&j2.choices[0]&&j2.choices[0].message&&j2.choices[0].message.content)||"";
+        ttft=performance.now()-t0;
+        bodyEl.innerHTML=renderLightMarkdown(text)||"(empty response)";
+        paintMeta(true);
+        $("lastResponseMeta").textContent=(rawMeta.provider?"served by "+rawMeta.provider+" · ":"")+"total "+Math.round(performance.now()-t0)+" ms";
+      }
+      chatHistory.push({role:"assistant",content:text});
+    }catch(e){
+      if(e&&e.name==="AbortError"){
+        if(text)bodyEl.innerHTML=renderLightMarkdown(text);
+        metaEl.innerHTML+=" · stopped";
+        if(text)chatHistory.push({role:"assistant",content:text});
+      }else{
+        assistant.className="msg error";bodyEl.textContent="Request failed: "+(e&&e.message?e.message:String(e));
+      }
+    }finally{
+      $("sendBtn").disabled=false;$("stopBtn").style.display="none";abortCtrl=null;
+    }
+  }
+
+  /* ---------- tabs + navigation ---------- */
+  function switchTab(name){
+    document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("active",t.dataset.tab===name)});
+    document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("active",p.id==="panel-"+name)});
+    if(name==="models")loadModels();
+    if(name==="combos")loadCombos();
+    if(name==="providers")loadConnections();
+    if(name==="keys")loadKeys();
+    if(name==="oauth")loadOAuth();
+    if(name==="breaker")loadBreaker();
+    if(name==="stats")loadStats();
+  }
+  function initEvents(){
+    document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){switchTab(t.dataset.tab)})});
+    $("modelSearch").addEventListener("input",debounce(applyModelFilters,150));
+    $("providerFilter").addEventListener("change",applyModelFilters);
+    document.querySelectorAll(".chip").forEach(function(c){c.addEventListener("click",function(){
+      document.querySelectorAll(".chip").forEach(function(x){x.classList.remove("active")});
+      c.classList.add("active");state.filter=c.dataset.filter;applyModelFilters();
+    })});
+    $("prevPage").addEventListener("click",function(){if(state.page>0){state.page--;renderModels();}});
+    $("nextPage").addEventListener("click",function(){state.page++;renderModels();});
+    $("modelsReload").addEventListener("click",loadModels);
+    $("combosReload").addEventListener("click",loadCombos);
+    $("connsReload").addEventListener("click",loadConnections);
+    $("keysReload").addEventListener("click",loadKeys);
+    $("oauthReload").addEventListener("click",loadOAuth);
+    $("breakerReload").addEventListener("click",loadBreaker);
+    $("statsReload").addEventListener("click",loadStats);
+    $("breakerResetAll").addEventListener("click",function(){if(confirm("Reset all circuit breakers?"))resetBreaker(null)});
+    $("sendBtn").addEventListener("click",sendPrompt);
+    $("stopBtn").addEventListener("click",function(){if(abortCtrl)abortCtrl.abort()});
+    $("promptInput").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendPrompt();}});
+    $("clearChat").addEventListener("click",function(){chatHistory=[];$("messages").innerHTML="";$("lastResponseMeta").textContent="Chat cleared.";});
+    $("newComboBtn").addEventListener("click",function(){$("newComboForm").classList.toggle("show")});
+    $("newComboCreate").addEventListener("click",async function(){
+      var name=$("newComboName").value.trim();
+      if(!name){toast("Enter a combo name","err");return;}
+      var strategy=$("newComboStrategy").value;
+      try{
+        await api("/api/admin/combos/"+encodeURIComponent(name),{method:"PUT",body:JSON.stringify({strategy:strategy,targets:[]})});
+        $("newComboName").value="";$("newComboForm").classList.remove("show");
+        comboEdit[name]=null;
+        toast("Combo "+name+" created — add targets below","ok");
+        await loadCombos();
+      }catch(e){toast("Create failed: "+e.message,"err");}
+    });
+    document.addEventListener("click",function(e){
+      var t=e.target;
+      if(!t||!t.dataset)return;
+      var d=t.dataset;
+      if(d.use){$("chatModel").value=d.use;switchTab("chat");}
+      if(d.cchat){$("chatModel").value=d.cchat;switchTab("chat");}
+      if(d.cmove){
+        var ed=comboEdit[d.combo];if(!ed)return;
+        var i=Number(d.idx),j=d.cmove==="up"?i-1:i+1;
+        if(j<0||j>=ed.targets.length)return;
+        var tmp=ed.targets[i];ed.targets[i]=ed.targets[j];ed.targets[j]=tmp;
+        ed.strategy=$("panel-combos").querySelector('[data-cstrategy="'+CSS.escape(d.combo)+'"]')?$("panel-combos").querySelector('[data-cstrategy="'+CSS.escape(d.combo)+'"]').value:ed.strategy;
+        renderCombos();
+      }
+      if(d.cdel){var ed2=comboEdit[d.cdel];if(!ed2)return;ed2.targets.splice(Number(d.idx),1);renderCombos();}
+      if(d.cadd){
+        var input=$("panel-combos").querySelector('[data-caddinput="'+CSS.escape(d.cadd)+'"]');
+        var v=input?input.value.trim():"";
+        if(!v)return;
+        if(!comboEdit[d.cadd])comboEdit[d.cadd]={strategy:state.combos[d.cadd].strategy,targets:(state.combos[d.cadd].targets||[]).map(function(x){return x.raw}),dirty:true};
+        comboEdit[d.cadd].targets.push(v);renderCombos();
+      }
+      if(d.csave){saveCombo(d.csave);}
+      if(d.cdelete){
+        if(!confirm("Delete combo "+d.cdelete+"?"))return;
+        api("/api/admin/combos/"+encodeURIComponent(d.cdelete),{method:"DELETE"}).then(function(){delete comboEdit[d.cdelete];toast("Combo deleted","ok");return loadCombos();}).then(loadModels).catch(function(e){toast(e.message,"err");});
+      }
+      if(d.connTest!==undefined||d.connTest){/* handled below */}
+      if(d.connEdit){
+        var conn=state.connections.find(function(c){return c.id===d.connEdit;});
+        if(conn)openConnEditor(conn.isCustom?"custom":"edit",conn);
+      }
+      if(d.connToggle!==undefined&&d.connToggle){
+        api("/api/admin/connections/"+encodeURIComponent(d.connToggle),{method:"PATCH",body:JSON.stringify({isActive:d.active==="1"})})
+          .then(function(){toast("Connection updated","ok");return loadConnections();})
+          .then(function(){return loadModels();})
+          .then(loadOverview).catch(function(e){toast(e.message,"err");});
+      }
+      if(d.connDel){
+        if(!confirm("Delete this connection?"))return;
+        api("/api/admin/connections/"+encodeURIComponent(d.connDel),{method:"DELETE"})
+          .then(function(){toast("Connection deleted","ok");return loadConnections();})
+          .then(function(){return loadModels();})
+          .then(loadOverview).catch(function(e){toast(e.message,"err");});
+      }
+      if(d.connTest){
+        toast("Testing "+d.connTest+"…");
+        api("/api/admin/connections/"+encodeURIComponent(d.connTest)+"/test",{method:"POST",body:JSON.stringify({})})
+          .then(function(j){toast(j.ok?("Connection OK · "+j.modelsCount+" models · "+j.latencyMs+" ms"):("Test failed: "+j.error),j.ok?"ok":"err");})
+          .catch(function(e){toast("Test failed: "+e.message,"err");});
+      }
+      if(d.reveal){
+        var rec=state.keys.find(function(k){return k.id===d.reveal;});
+        var span=document.querySelector('[data-keytext="'+CSS.escape(d.reveal)+'"]');
+        if(rec&&span){
+          if(span.dataset.shown==="1"){span.textContent=rec.masked;span.dataset.shown="0";t.textContent="Reveal";}
+          else{span.textContent=rec.key;span.dataset.shown="1";t.textContent="Hide";}
+        }
+      }
+      if(d.copy){
+        var rec2=state.keys.find(function(k){return k.id===d.copy;});
+        if(rec2)copyText(rec2.key);
+      }
+      if(d.copyfresh){var fk=$("freshKey");if(fk)copyText(fk.textContent);}
+      if(d.copytext){copyText(d.copytext);}
+      if(d.ktoggle){
+        api("/api/admin/keys/"+encodeURIComponent(d.ktoggle),{method:"PATCH",body:JSON.stringify({disabled:d.dis==="1"})})
+          .then(function(){toast("Key updated","ok");return loadKeys();}).catch(function(e){toast(e.message,"err");});
+      }
+      if(d.kdel){
+        if(!confirm("Revoke and delete this API key?"))return;
+        api("/api/admin/keys/"+encodeURIComponent(d.kdel),{method:"DELETE"})
+          .then(function(){toast("Key revoked","ok");return loadKeys();}).catch(function(e){toast(e.message,"err");});
+      }
+      if(d.breset){resetBreaker(d.breset);}
+      if(d.oauthStart){oauthStart(d.oauthStart,d.flow);}
+      if(d.oauthComplete){oauthComplete(d.oauthComplete,d.state);}
+    });
+    document.addEventListener("change",function(e){
+      var t=e.target;
+      if(!t||!t.dataset)return;
+      if(t.dataset.cstrategy){
+        var n=t.dataset.cstrategy;
+        if(!comboEdit[n])comboEdit[n]={strategy:t.value,targets:(state.combos[n].targets||[]).map(function(x){return x.raw})};
+        comboEdit[n].strategy=t.value;
+      }
+    });
+  }
+  var booted=false;
+  function bootApp(){
+    if(!booted){initEvents();booted=true;}
+    loadOverview();loadModels();loadCombos();loadConnections();loadKeys();loadChatKey();
+    setInterval(function(){if(!state.authed)return;loadOverview();},15000);
+    setInterval(function(){
+      if(!state.authed)return;
+      var active=document.querySelector(".panel.active");
+      if(!active)return;
+      if(active.id==="panel-stats")loadStats();
+      if(active.id==="panel-breaker")loadBreaker();
+    },5000);
+  }
+  checkSession();
+})();
+</script>
+</body>
+</html>

@@ -3,6 +3,16 @@ use crate::state::AppState;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
 
+pub fn constant_time_eq_pub(a: &[u8], b: &[u8]) -> bool {
+    let mut diff = a.len() ^ b.len();
+    for i in 0..a.len().max(b.len()) {
+        let x = *a.get(i).unwrap_or(&0);
+        let y = *b.get(i).unwrap_or(&0);
+        diff |= (x ^ y) as usize;
+    }
+    diff == 0
+}
+
 fn constant_time_eq(a: &str, b: &str) -> bool {
     let a = a.as_bytes();
     let b = b.as_bytes();
@@ -19,13 +29,14 @@ fn constant_time_eq(a: &str, b: &str) -> bool {
 /// Ok(None) when no gateway keys are configured (open access), or an error
 /// response when authentication or rate limiting fails.
 pub fn check(st: &AppState, headers: &HeaderMap) -> Result<Option<String>, Response> {
-    if st.config.api_keys.is_empty() {
+    let cfg = st.cfg();
+    if cfg.api_keys.is_empty() {
         return Ok(None);
     }
     let provided = extract_api_key(headers);
     let matched = provided
         .as_ref()
-        .map(|k| st.config.api_keys.iter().any(|c| constant_time_eq(c, k)))
+        .map(|k| cfg.api_keys.iter().any(|c| constant_time_eq(c, k)))
         .unwrap_or(false);
     if !matched {
         return Err(openai_error(

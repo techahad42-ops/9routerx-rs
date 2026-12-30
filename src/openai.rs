@@ -27,16 +27,16 @@ pub async fn models(State(st): State<AppState>, headers: HeaderMap, Query(q): Qu
     }
     let free_only = matches!(q.free.as_deref(), Some("1") | Some("true"));
     let keyless_only = matches!(q.keyless.as_deref(), Some("1") | Some("true"));
-    let mut value = st
-        .catalog
-        .models_list_json(q.provider.as_deref(), free_only, keyless_only);
+    let catalog = st.cat();
+    let config = st.cfg();
+    let mut value = catalog.models_list_json(q.provider.as_deref(), free_only, keyless_only);
     if matches!(q.routable.as_deref(), Some("1") | Some("true")) {
         if let Some(data) = value.get_mut("data").and_then(|d| d.as_array_mut()) {
             data.retain(|m| m.get("routable").and_then(|v| v.as_bool()).unwrap_or(false));
         }
     }
     if let Some(data) = value.get_mut("data").and_then(|d| d.as_array_mut()) {
-        let mut names: Vec<&String> = st.config.combos.keys().collect();
+        let mut names: Vec<&String> = config.combos.keys().collect();
         names.sort();
         for name in names {
             if let Some(pid) = q.provider.as_deref() {
@@ -55,7 +55,7 @@ pub async fn models(State(st): State<AppState>, headers: HeaderMap, Query(q): Qu
                 "combo": true,
             }));
         }
-        let mut aliases: Vec<&String> = st.config.model_aliases.keys().collect();
+        let mut aliases: Vec<&String> = config.model_aliases.keys().collect();
         aliases.sort();
         for alias in aliases {
             data.push(json!({
@@ -79,16 +79,18 @@ pub async fn model_by_id(
     if let Err(resp) = auth::check(&st, &headers) {
         return resp;
     }
-    if let Some(m) = st.catalog.models.iter().find(|m| m.id == id) {
-        return json_response(StatusCode::OK, st.catalog.model_json(m));
+    let catalog = st.cat();
+    let config = st.cfg();
+    if let Some(m) = catalog.models.iter().find(|m| m.id == id) {
+        return json_response(StatusCode::OK, catalog.model_json(m));
     }
-    if st.config.combos.contains_key(&id) {
+    if config.combos.contains_key(&id) {
         return json_response(
             StatusCode::OK,
             json!({"id": id, "object": "model", "owned_by": "combo", "provider": "combo", "combo": true}),
         );
     }
-    if let Some(target) = st.config.model_aliases.get(&id) {
+    if let Some(target) = config.model_aliases.get(&id) {
         return json_response(
             StatusCode::OK,
             json!({"id": id, "object": "model", "owned_by": "alias", "provider": "alias", "target": target}),
@@ -220,10 +222,12 @@ pub async fn chat_completions(
         .trim()
         .to_string();
     let stream = body.get("stream").and_then(|v| v.as_bool()).unwrap_or(false);
-    if st.config.log_requests {
+    let catalog = st.cat();
+    let config = st.cfg();
+    if config.log_requests {
         eprintln!("[req] POST /v1/chat/completions model={} stream={}", model, stream);
     }
-    let route = match routing::resolve(&model, &st.catalog, &st.config) {
+    let route = match routing::resolve(&model, &catalog, &config) {
         Ok(r) => r,
         Err(e) => {
             st.stats.record_error();
@@ -245,9 +249,9 @@ pub async fn chat_completions(
         let delay = route
             .combo
             .as_ref()
-            .and_then(|c| st.config.combos.get(c))
+            .and_then(|c| config.combos.get(c))
             .and_then(|c| c.hedge_delay_ms)
-            .unwrap_or(st.config.hedge_delay_ms);
+            .unwrap_or(config.hedge_delay_ms);
         let race = upstream::race_targets(&st, &targets, &body, stream, delay).await;
         if let Some((resp, idx)) = race.winner {
             let target = &targets[idx];
@@ -398,7 +402,9 @@ pub async fn embeddings(
         .unwrap_or("")
         .trim()
         .to_string();
-    let route = match routing::resolve(&model, &st.catalog, &st.config) {
+    let catalog = st.cat();
+    let config = st.cfg();
+    let route = match routing::resolve(&model, &catalog, &config) {
         Ok(r) => r,
         Err(e) => {
             st.stats.record_error();
@@ -414,7 +420,7 @@ pub async fn embeddings(
     let mut last_status = StatusCode::BAD_GATEWAY;
     let mut last_msg = String::from("no upstream targets available");
     for target in targets.iter() {
-        let Some(url) = embeddings_url(&target.provider, &st.catalog) else {
+        let Some(url) = embeddings_url(&target.provider, &catalog) else {
             last_msg = format!("provider '{}' has no base URL", target.provider);
             continue;
         };
@@ -476,11 +482,13 @@ pub async fn combos(State(st): State<AppState>, headers: HeaderMap) -> Response 
     if let Err(resp) = auth::check(&st, &headers) {
         return resp;
     }
+    let catalog = st.cat();
+    let config = st.cfg();
     let mut out: HashMap<String, Value> = HashMap::new();
-    for (name, c) in &st.config.combos {
+    for (name, c) in &config.combos {
         let mut targets = Vec::new();
         for t in &c.targets {
-            match routing::resolve(t, &st.catalog, &st.config) {
+            match routing::resolve(t, &catalog, &config) {
                 Ok(r) => {
                     for x in r.targets {
                         targets.push(json!({"provider": x.provider, "model": x.model}));

@@ -10,18 +10,20 @@ pub struct DispatchError {
 }
 
 pub fn resolve_api_key(st: &AppState, provider_id: &str) -> (Option<String>, bool) {
-    let provider = st.catalog.providers.get(provider_id);
+    let catalog = st.cat();
+    let config = st.cfg();
+    let provider = catalog.providers.get(provider_id);
     let configured = st
-        .config
+        .cfg()
         .provider_keys
         .get(provider_id)
         .cloned()
         .or_else(|| {
             provider
                 .and_then(|p| p.alias.as_ref())
-                .and_then(|a| st.config.provider_keys.get(a).cloned())
+                .and_then(|a| config.provider_keys.get(a).cloned())
         });
-    let keyless = st.catalog.is_keyless(provider_id);
+    let keyless = catalog.is_keyless(provider_id);
     let key = configured.or_else(|| provider.and_then(|p| p.default_api_key.clone()));
     (key, keyless)
 }
@@ -77,7 +79,9 @@ pub async fn send_with_url(
     body: &Value,
     stream: bool,
 ) -> Result<reqwest::Response, DispatchError> {
-    let provider = st.catalog.providers.get(&target.provider).ok_or_else(|| DispatchError {
+    let catalog = st.cat();
+    let config = st.cfg();
+    let provider = catalog.providers.get(&target.provider).ok_or_else(|| DispatchError {
         status: None,
         message: format!("unknown provider '{}'", target.provider),
     })?;
@@ -116,7 +120,7 @@ pub async fn send_with_url(
         });
     }
 
-    let payload = prepare_body(body, &target.model, stream, st.config.tool_max_chars);
+    let payload = prepare_body(body, &target.model, stream, config.tool_max_chars);
     let payload_bytes = serde_json::to_vec(&payload).map_err(|e| DispatchError {
         status: Some(400),
         message: format!("failed to serialize request: {e}"),
@@ -158,7 +162,7 @@ pub async fn send_with_url(
             .header("X-Title", "9routerx-rs");
     }
     if !stream {
-        req = req.timeout(Duration::from_secs(st.config.request_timeout_secs));
+        req = req.timeout(Duration::from_secs(config.request_timeout_secs));
     }
 
     st.stats.record_upstream_call();

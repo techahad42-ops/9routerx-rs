@@ -189,3 +189,40 @@ the static-ish Rust binary (~10 MB base) and no proxy/dashboard/database.
 
 Catalog data and routing behavior are derived from [yanstd888/9routerx](https://github.com/yanstd888/9routerx)
 (MIT). See its `LICENSE` and `THIRD_PARTY_LICENSES` for upstream provenance.
+
+## Web dashboard (login-gated)
+
+The router serves a single self-contained dashboard at `GET /` (also `/ui`), embedded in the binary
+(no CDN, no build step). Public API routes under `/v1/*` keep using bearer gateway keys.
+
+- **Password gate:** `POST /api/admin/login` with `ROUTERX_ADMIN_PASSWORD` (default `103258`) sets an
+  HttpOnly session cookie; every `/api/admin/*` route requires it. `POST /api/admin/logout` clears it.
+- **Models:** the catalog is trimmed to the models referenced by combos plus models you add on provider
+  connections (`ROUTERX_MODEL_SCOPE=combos` by default; set `all` to expose the full catalog).
+- **API keys:** create named gateway keys with an optional per-key RPM limit, reveal/copy masked keys,
+  disable, revoke. Keys are persisted to `<ROUTERX_DATA_DIR>/state.json`; `ROUTERX_API_KEYS` env keys
+  are listed read-only.
+- **Providers:** add any OpenAI-compatible base URL + API key, fetch its live model list, test the
+  connection, enable/disable, edit or delete. Existing env providers are editable. Changes hot-reload
+  the routing table without a restart.
+- **Combos:** add/remove/reorder targets, pick strategy (fallback, round-robin, random, hedge), save.
+- **OAuth:** device-code/auth-code flows for `kilocode`, `codebuddy-intl`, `nous`, `freebuff` and
+  `cline`/`clinepass` (PKCE paste-code). Tokens are stored in `state.json` and applied immediately.
+- **Backup import:** upload a 9routerx backup JSON (or set `ROUTERX_BACKUP_FILE`) to merge provider
+  connections, model locks, custom models, combos and gateway keys into the store.
+
+### Environment
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `ROUTERX_ADMIN_PASSWORD` | `103258` | Dashboard login password |
+| `ROUTERX_DATA_DIR` | `/data` | Where `state.json` (keys, providers, tokens, combos) is persisted |
+| `ROUTERX_MODEL_SCOPE` | `combos` | `combos` trims `/v1/models` to combo + custom models; `all` disables trimming |
+
+### Persistence on Railway
+
+`state.json` lives in `ROUTERX_DATA_DIR`. On Railway a container's filesystem is ephemeral unless a
+volume is attached, so changes made in the dashboard survive redeploys only with a volume mounted at
+`/data`: Railway → service `9routerx-rs` → Settings → Volumes → **Add Volume**, mount path `/data`
+(no extra env var needed, the default `ROUTERX_DATA_DIR` is `/data`). Without a volume the dashboard
+warns "in-memory (no writable data dir)" and edits reset on the next deploy.

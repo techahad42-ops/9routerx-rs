@@ -376,6 +376,24 @@ impl Catalog {
         None
     }
 
+    pub fn trim_to_allowed(&mut self, allowed: &HashSet<(String, String)>, keep_providers: &HashSet<String>) {
+        let keep = keep_providers.clone();
+        self.models.retain(|m| {
+            keep.contains(&m.provider) || allowed.contains(&(m.provider.clone(), m.upstream_model.clone()))
+        });
+        let mut kept: HashSet<(String, String)> = HashSet::new();
+        for m in &self.models {
+            kept.insert((m.provider.clone(), m.upstream_model.clone()));
+        }
+        let keys: Vec<String> = self.provider_models.keys().cloned().collect();
+        for pid in keys {
+            let canonical = self.canonical(&pid);
+            if let Some(list) = self.provider_models.get_mut(&pid) {
+                list.retain(|m| keep.contains(&canonical) || kept.contains(&(canonical.clone(), m.clone())));
+            }
+        }
+    }
+
     pub fn free_count(&self) -> usize {
         let mut seen: HashSet<(String, String)> = HashSet::new();
         for f in &self.free_models {

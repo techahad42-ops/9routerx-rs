@@ -1,16 +1,20 @@
 use crate::breaker::Breaker;
 use crate::catalog::Catalog;
 use crate::config::Config;
+use crate::store::Store;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
 #[derive(Clone)]
 pub struct AppState {
-    pub config: Arc<Config>,
-    pub catalog: Arc<Catalog>,
+    pub config: Arc<RwLock<Arc<Config>>>,
+    pub catalog: Arc<RwLock<Arc<Catalog>>>,
+    pub store: Arc<Mutex<Store>>,
+    pub sessions: Arc<Mutex<HashMap<String, u64>>>,
+    pub oauth_pending: Arc<Mutex<HashMap<String, Value>>>,
     pub client: reqwest::Client,
     pub breaker: Breaker,
     pub stats: Arc<Stats>,
@@ -103,6 +107,15 @@ impl Stats {
 
 impl AppState {
     pub fn new(config: Config, catalog: Catalog) -> Self {
+        let memory_store = Store::memory(config.clone());
+        Self::build(config, catalog, memory_store)
+    }
+
+    pub fn new_with_store(config: Config, catalog: Catalog, store: Store) -> Self {
+        Self::build(config, catalog, store)
+    }
+
+    fn build(config: Config, catalog: Catalog, store: Store) -> Self {
         let client = reqwest::Client::builder()
             .connect_timeout(Duration::from_secs(config.connect_timeout_secs))
             .pool_max_idle_per_host(64)
@@ -117,8 +130,11 @@ impl AppState {
             .expect("building HTTP client");
         let breaker = Breaker::new(config.breaker_threshold, config.breaker_cooldown_secs);
         AppState {
-            config: Arc::new(config),
-            catalog: Arc::new(catalog),
+            config: Arc::new(RwLock::new(Arc::new(config))),
+            catalog: Arc::new(RwLock::new(Arc::new(catalog))),
+            store: Arc::new(Mutex::new(store)),
+            sessions: Arc::new(Mutex::new(HashMap::new())),
+            oauth_pending: Arc::new(Mutex::new(HashMap::new())),
             client,
             breaker,
             stats: Arc::new(Stats::default()),
@@ -128,8 +144,30 @@ impl AppState {
         }
     }
 
+    pub fn cfg(&self) -> Arc<Config> {
+        self.config.read().unwrap().clone()
+    }
+
+    pub fn cat(&self) -> Arc<Catalog> {
+        self.catalog.read().unwrap().clone()
+    }
+
+    /// Rebuild the runtime config + catalog from the persisted store and swap them in.
+    pub fn rebuild(&self) {
+        let (cfg, cat) = {
+            let s = self.store.lock().unwrap();
+            s.build_runtime()
+        };
+        *self.config.write().unwrap() = Arc::new(cfg);
+        *self.catalog.write().unwrap() = Arc::new(cat);
+    }
+
     pub fn allow_rate(&self, key: &str) -> bool {
-        let rpm = self.config.rate_limit_rpm;
+        let rpm_override = {
+            let s = self.store.lock().unwrap();
+            s.data.keys.iter().find(|k| k.key == key).and_then(|k| k.rate_limit_rpm)
+        };
+        let rpm = rpm_override.unwrap_or_else(|| self.cfg().rate_limit_rpm);
         if rpm == 0 {
             return true;
         }

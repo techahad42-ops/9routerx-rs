@@ -631,6 +631,182 @@ async fn gateway_auth_required_when_keys_configured() {
 }
 
 #[tokio::test]
+async fn admin_login_keys_and_connections_flow() {
+    let h = harness(HashMap::new(), vec!["sk-env-key".to_string()]).await;
+
+    let unauth = h.client.get(format!("{}/api/admin/keys", h.base)).send().await.unwrap();
+    assert_eq!(unauth.status(), 401);
+
+    let bad = h
+        .client
+        .post(format!("{}/api/admin/login", h.base))
+        .json(&serde_json::json!({"password": "wrong"}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad.status(), 401);
+
+    let login = h
+        .client
+        .post(format!("{}/api/admin/login", h.base))
+        .json(&serde_json::json!({"password": "103258"}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(login.status(), 200);
+    let cookie = login
+        .headers()
+        .get("set-cookie")
+        .and_then(|v| v.to_str().ok())
+        .unwrap()
+        .split(';')
+        .next()
+        .unwrap()
+        .to_string();
+    assert!(cookie.starts_with("rx_session="));
+
+    let keys: Value = h
+        .client
+        .get(format!("{}/api/admin/keys", h.base))
+        .header("Cookie", &cookie)
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let list = keys["keys"].as_array().unwrap();
+    assert!(list.iter().any(|k| k["key"] == "sk-env-key" && k["source"] == "env"));
+    assert!(list.iter().any(|k| k["masked"].as_str().unwrap().contains('\u{2026}')));
+
+    let created: Value = h
+        .client
+        .post(format!("{}/api/admin/keys", h.base))
+        .header("Cookie", &cookie)
+        .json(&serde_json::json!({"name": "laptop", "rateLimitRpm": 120}))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let new_key = created["key"].as_str().unwrap().to_string();
+    assert!(new_key.starts_with("sk-rx-"));
+    let ok = h
+        .client
+        .get(format!("{}/v1/models", h.base))
+        .header("Authorization", format!("Bearer {new_key}"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(ok.status(), 200);
+    let del = h
+        .client
+        .delete(format!("{}/api/admin/keys/{}", h.base, created["id"].as_str().unwrap()))
+        .header("Cookie", &cookie)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(del.status(), 200);
+    let revoked = h
+        .client
+        .get(format!("{}/v1/models", h.base))
+        .header("Authorization", format!("Bearer {new_key}"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(revoked.status(), 401);
+
+    let add = h
+        .client
+        .post(format!("{}/api/admin/connections", h.base))
+        .header("Cookie", &cookie)
+        .json(&serde_json::json!({
+            "provider": "myapi",
+            "name": "My API",
+            "isCustom": true,
+            "baseUrl": format!("{}/ok", h.base),
+            "apiKey": "sk-upstream",
+            "models": ["custom-model-x"],
+            "isActive": true
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(add.status(), 200);
+    let models: Value = h
+        .client
+        .get(format!("{}/v1/models", h.base))
+        .header("Authorization", "Bearer sk-env-key")
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let ids: Vec<String> = models["data"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|m| m["id"].as_str().map(|s| s.to_string()))
+        .collect();
+    assert!(ids.iter().any(|id| id == "myapi/custom-model-x"), "custom model missing: {ids:?}");
+
+    let put = h
+        .client
+        .put(format!("{}/api/admin/combos/quick", h.base))
+        .header("Cookie", &cookie)
+        .json(&serde_json::json!({"strategy": "round-robin", "targets": ["myapi/custom-model-x"]}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(put.status(), 200);
+    let combos: Value = h
+        .client
+        .get(format!("{}/api/admin/combos", h.base))
+        .header("Cookie", &cookie)
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(combos["combos"]["quick"]["strategy"], "round-robin");
+    assert_eq!(combos["combos"]["quick"]["targets"][0]["provider"], "myapi");
+}
+
+#[tokio::test]
+async fn ui_root_and_ui_routes_serve_html() {
+    let h = harness(HashMap::new(), vec![]).await;
+    for path in ["/", "/ui"] {
+        let resp = h.client.get(format!("{}{}", h.base, path)).send().await.unwrap();
+        assert_eq!(resp.status(), 200, "GET {path} status");
+        let ct = resp
+            .headers()
+            .get("content-type")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("");
+        assert!(ct.starts_with("text/html"), "GET {path} content-type was {ct}");
+        let body = resp.text().await.unwrap();
+        assert!(body.contains("<title>9routerx-rs</title>"), "GET {path} body missing title");
+        assert!(body.contains("/v1/chat/completions"), "GET {path} body missing endpoint");
+        assert!(body.contains("/api/admin/session"), "GET {path} body missing dashboard login");
+        assert!(body.contains("/api/admin/keys"), "GET {path} body missing key management");
+    }
+    let json_resp = h
+        .client
+        .get(format!("{}/", h.base))
+        .header("Accept", "application/json")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(json_resp.status(), 200);
+    let v: Value = json_resp.json().await.unwrap();
+    assert_eq!(v["service"], "9routerx-rs");
+    assert!(v["endpoints"].as_array().unwrap().iter().any(|e| e == "/v1/chat/completions"));
+}
+
+#[tokio::test]
 async fn health_and_models_endpoints() {
     let h = harness(HashMap::new(), vec![]).await;
     let health: Value = h

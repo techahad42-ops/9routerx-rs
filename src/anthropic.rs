@@ -620,7 +620,9 @@ pub async fn messages(
         .trim()
         .to_string();
     let stream = body.get("stream").and_then(|v| v.as_bool()).unwrap_or(false);
-    if st.config.log_requests {
+    let catalog = st.cat();
+    let config = st.cfg();
+    if config.log_requests {
         eprintln!("[req] POST /v1/messages model={} stream={}", model, stream);
     }
     let openai_body = match to_openai_request(&body) {
@@ -630,7 +632,7 @@ pub async fn messages(
             return anthropic_error(StatusCode::BAD_REQUEST, &e, "invalid_request_error");
         }
     };
-    let route = match routing::resolve(&model, &st.catalog, &st.config) {
+    let route = match routing::resolve(&model, &catalog, &config) {
         Ok(r) => r,
         Err(e) => {
             st.stats.record_error();
@@ -652,9 +654,9 @@ pub async fn messages(
         let delay = route
             .combo
             .as_ref()
-            .and_then(|c| st.config.combos.get(c))
+            .and_then(|c| config.combos.get(c))
             .and_then(|c| c.hedge_delay_ms)
-            .unwrap_or(st.config.hedge_delay_ms);
+            .unwrap_or(config.hedge_delay_ms);
         let race = upstream::race_targets(&st, &targets, &openai_body, stream, delay).await;
         if let Some((resp, idx)) = race.winner {
             let target = &targets[idx];

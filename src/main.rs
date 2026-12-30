@@ -1,4 +1,4 @@
-use routerx_rs::{catalog::Catalog, config::Config, server, state::AppState};
+use routerx_rs::{catalog::Catalog, config::Config, server, state::AppState, store::Store};
 
 #[tokio::main]
 async fn main() {
@@ -26,20 +26,36 @@ async fn main() {
         }
     }
 
-    let host = config.host.clone();
-    let port = config.port;
-    let state = AppState::new(config, catalog);
+    let mut store = Store::load(config.clone());
+    if let Ok(path) = std::env::var("ROUTERX_BACKUP_FILE") {
+        let path = path.trim();
+        if !path.is_empty() {
+            if let Ok(text) = std::fs::read_to_string(path) {
+                if let Ok(root) = serde_json::from_str::<serde_json::Value>(&text) {
+                    let result = store.import_backup(&root, &catalog);
+                    if let Err(e) = store.save() {
+                        eprintln!("warning: failed to persist imported backup: {e}");
+                    }
+                    println!("backup details imported into store: {result}");
+                }
+            }
+        }
+    }
+    let (runtime_config, runtime_catalog) = store.build_runtime();
+    let host = runtime_config.host.clone();
+    let port = runtime_config.port;
+    let state = AppState::new_with_store(runtime_config, runtime_catalog, store);
 
     println!(
         "9routerx-rs {} listening on http://{}:{} (providers={}, free_models={}, keyless_models={}, combos={}, auth={})",
         env!("CARGO_PKG_VERSION"),
         host,
         port,
-        state.catalog.providers.len(),
-        state.catalog.free_count(),
-        state.catalog.keyless_model_count(),
-        state.config.combos.len(),
-        if state.config.api_keys.is_empty() { "open" } else { "required" }
+        state.cat().providers.len(),
+        state.cat().free_count(),
+        state.cat().keyless_model_count(),
+        state.cfg().combos.len(),
+        if state.cfg().api_keys.is_empty() { "open" } else { "required" }
     );
 
     let app = server::router(state).fallback(server::fallback);
