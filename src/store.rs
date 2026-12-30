@@ -110,6 +110,20 @@ pub fn random_hex(n_bytes: usize) -> String {
     buf.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+fn write_probe(dir: &PathBuf) -> bool {
+    if dir.as_os_str().is_empty() {
+        return false;
+    }
+    let probe = dir.join(".write-test");
+    match std::fs::write(&probe, b"ok") {
+        Ok(_) => {
+            let _ = std::fs::remove_file(&probe);
+            true
+        }
+        Err(_) => false,
+    }
+}
+
 pub fn data_dir_from_env() -> PathBuf {
     if let Ok(d) = std::env::var("ROUTERX_DATA_DIR") {
         let d = d.trim();
@@ -148,10 +162,23 @@ impl Store {
             .trim()
             .to_ascii_lowercase();
         let mut dir = data_dir_from_env();
-        if std::fs::create_dir_all(&dir).is_err() {
-            eprintln!("warning: cannot create data dir {}; falling back to ./routerx-data", dir.display());
-            dir = PathBuf::from("./routerx-data");
-            let _ = std::fs::create_dir_all(&dir);
+        if std::fs::create_dir_all(&dir).is_err() || !write_probe(&dir) {
+            eprintln!(
+                "warning: data dir {} is not writable; trying ./routerx-data",
+                dir.display()
+            );
+            let fallback = PathBuf::from("./routerx-data");
+            if std::fs::create_dir_all(&fallback).is_ok() && write_probe(&fallback) {
+                dir = fallback;
+            } else {
+                let tmp = std::env::temp_dir().join("routerx-data");
+                if std::fs::create_dir_all(&tmp).is_ok() && write_probe(&tmp) {
+                    dir = tmp;
+                } else {
+                    eprintln!("warning: no writable data dir; running with in-memory state only");
+                    dir = PathBuf::new();
+                }
+            }
         }
         let path = dir.join("state.json");
         let mut store = Store {
